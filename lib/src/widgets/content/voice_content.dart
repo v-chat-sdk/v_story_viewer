@@ -1,8 +1,10 @@
 import 'dart:async';
+
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:audioplayers/audioplayers.dart';
+
 import '../../models/v_story_error.dart';
 import '../../models/v_story_item.dart';
 import '../../models/v_story_config.dart';
@@ -75,7 +77,8 @@ class _VoiceContentState extends State<VoiceContent> {
       return;
     }
     final playbackChanged = widget.isPaused != oldWidget.isPaused;
-    final volumeChanged = widget.isMuted != oldWidget.isMuted ||
+    final volumeChanged =
+        widget.isMuted != oldWidget.isMuted ||
         widget.volume != oldWidget.volume;
     if (playbackChanged || volumeChanged) {
       Future.microtask(() async {
@@ -122,7 +125,8 @@ class _VoiceContentState extends State<VoiceContent> {
       return;
     }
     // Check if caching is supported and enabled
-    final shouldCache = widget.enableCaching &&
+    final shouldCache =
+        widget.enableCaching &&
         StoryCacheManager.isCachingSupported &&
         widget.story.cacheKey != null;
     if (!shouldCache) {

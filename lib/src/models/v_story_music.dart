@@ -69,11 +69,7 @@ class VStoryMusic {
     this.loop = true,
   }) {
     if (clipStart.isNegative) {
-      throw ArgumentError.value(
-        clipStart,
-        'clipStart',
-        'Cannot be negative.',
-      );
+      throw ArgumentError.value(clipStart, 'clipStart', 'Cannot be negative.');
     }
     if (clipEnd != null && clipEnd! <= clipStart) {
       throw ArgumentError.value(

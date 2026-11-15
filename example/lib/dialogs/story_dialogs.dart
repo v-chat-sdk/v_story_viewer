@@ -43,8 +43,10 @@ Future<void> showUserProfile(BuildContext context, VStoryUser user) async {
 Widget _buildProfileStat(String label, String value) {
   return Column(
     children: [
-      Text(value,
-          style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+      Text(
+        value,
+        style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+      ),
       Text(label, style: const TextStyle(color: Colors.grey)),
     ],
   );

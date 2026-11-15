@@ -8,22 +8,16 @@ void main() {
       final timingStories = createMusicStories().first.stories;
       final music = timingStories.map((story) => story.music!).toList();
 
-      expect(
-        music.map((item) => item.durationPolicy),
-        [
-          VStoryMusicDurationPolicy.keepStoryDuration,
-          VStoryMusicDurationPolicy.matchMusicClip,
-          VStoryMusicDurationPolicy.shortest,
-        ],
-      );
-      expect(
-        music.map((item) => item.resolveClipDuration(null)),
-        const [
-          Duration(seconds: 4),
-          Duration(seconds: 6),
-          Duration(seconds: 5),
-        ],
-      );
+      expect(music.map((item) => item.durationPolicy), [
+        VStoryMusicDurationPolicy.keepStoryDuration,
+        VStoryMusicDurationPolicy.matchMusicClip,
+        VStoryMusicDurationPolicy.shortest,
+      ]);
+      expect(music.map((item) => item.resolveClipDuration(null)), const [
+        Duration(seconds: 4),
+        Duration(seconds: 6),
+        Duration(seconds: 5),
+      ]);
       expect(music.map((item) => item.loop), [true, false, false]);
     });
 
@@ -33,14 +27,11 @@ void main() {
       expect(mixingStories[0], isA<VVideoStory>());
       expect(mixingStories[1], isA<VVideoStory>());
       expect(mixingStories[2], isA<VVoiceStory>());
-      expect(
-        mixingStories.map((story) => story.music!.mixPolicy),
-        [
-          VStoryMusicMixPolicy.duckOriginal,
-          VStoryMusicMixPolicy.replaceOriginal,
-          VStoryMusicMixPolicy.mix,
-        ],
-      );
+      expect(mixingStories.map((story) => story.music!.mixPolicy), [
+        VStoryMusicMixPolicy.duckOriginal,
+        VStoryMusicMixPolicy.replaceOriginal,
+        VStoryMusicMixPolicy.mix,
+      ]);
     });
   });
 }

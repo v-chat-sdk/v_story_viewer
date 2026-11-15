@@ -1,9 +1,11 @@
 import 'dart:async';
+
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
+
 import '../models/v_story_config.dart';
 import '../models/v_story_error.dart';
 import '../models/v_story_group.dart';
@@ -15,12 +17,28 @@ import '../controllers/story_music_controller.dart';
 import '../transitions/cube_page_view.dart';
 import '../utils/story_cache_manager.dart';
 import 'v_story_header.dart';
+import 'v_story_collapsed_caption.dart';
 import 'v_story_progress.dart';
 import 'v_story_reply_field.dart';
 import 'content/image_content.dart';
 import 'content/text_content.dart';
 import 'content/video_content.dart';
 import 'content/voice_content.dart';
+
+/// A video renderer whose normalized playback progress owns auto-advance.
+///
+/// Call `onLoaded` with the played clip's duration, then report progress from
+/// 0.0 to 1.0 relative to that clip. Apply the supplied pause and mute state to
+/// the player. The viewer does not run an independent duration timer for it.
+typedef StoryPlayerTimedVideoBuilder = Widget Function(
+  BuildContext context,
+  VVideoStory story,
+  bool paused,
+  bool muted,
+  ValueChanged<Duration> onLoaded,
+  ValueChanged<VStoryError> onError,
+  ValueChanged<double> onPlaybackProgress,
+);
 
 /// Full-screen story viewer with 3D cube transitions (Instagram/WhatsApp style).
 ///
@@ -130,6 +148,17 @@ class VStoryViewer extends StatefulWidget {
   /// Defaults to 0 (first user).
   final int initialGroupIndex;
 
+  /// Initial item in the selected group's sorted story list.
+  final int initialItemIndex;
+
+  /// Whether dismissal pops the current route after invoking [onClose].
+  /// Set to false when the host owns navigation.
+  final bool closeRouteOnDismiss;
+
+  /// Optional renderer that reports actual video progress and clip duration.
+  /// Takes precedence over [VStoryConfig.videoBuilder] for video stories.
+  final StoryPlayerTimedVideoBuilder? playerTimedVideoBuilder;
+
   /// Configuration for viewer appearance and behavior.
   ///
   /// Controls colors, durations, visibility flags, and custom builders.
@@ -180,7 +209,7 @@ class VStoryViewer extends StatefulWidget {
   ///
   /// The `progress` parameter is 0.0 to 1.0.
   final void Function(VStoryGroup group, VStoryItem item, double progress)?
-      onProgress;
+  onProgress;
 
   /// Called when content fails to load.
   ///
@@ -204,13 +233,13 @@ class VStoryViewer extends StatefulWidget {
   /// },
   /// ```
   final void Function(VStoryGroup group, VStoryItem item, VStoryError error)?
-      onError;
+  onError;
 
   /// Called when optional background music fails.
   ///
   /// Music errors are non-fatal: story content and progress continue.
   final void Function(VStoryGroup group, VStoryItem item, VStoryError error)?
-      onMusicError;
+  onMusicError;
 
   /// Called when content finishes loading.
   ///
@@ -258,6 +287,9 @@ class VStoryViewer extends StatefulWidget {
     super.key,
     required this.storyGroups,
     this.initialGroupIndex = 0,
+    this.initialItemIndex = 0,
+    this.closeRouteOnDismiss = true,
+    this.playerTimedVideoBuilder,
     this.config = const VStoryConfig(),
     this.onComplete,
     this.onClose,
@@ -303,6 +335,9 @@ class _VStoryViewerState extends State<VStoryViewer>
   Duration? _contentDuration;
   Duration? _musicSourceDuration;
   int _sessionId = 0;
+  int? _completedPlayerSession;
+  bool _isClosed = false;
+  bool _isCompleting = false;
   final FocusNode _focusNode = FocusNode();
   // Long press focus mode
   bool _isLongPressed = false;
@@ -326,7 +361,11 @@ class _VStoryViewerState extends State<VStoryViewer>
   static const _maxConcurrentPreloads = 2;
   static const _musicPreparationTimeout = Duration(seconds: 3);
 
-  bool get _isPaused => _pauseReasons.isNotEmpty;
+  bool get _isPaused => _isClosed || _pauseReasons.isNotEmpty;
+
+  bool get _isPlayerTimedVideo =>
+      widget.playerTimedVideoBuilder != null &&
+      _controller.currentItem is VVideoStory;
 
   @override
   void initState() {
@@ -334,12 +373,11 @@ class _VStoryViewerState extends State<VStoryViewer>
     _controller = StoryController(
       storyGroups: widget.storyGroups,
       initialGroupIndex: widget.initialGroupIndex,
+      initialItemIndex: widget.initialItemIndex,
     );
     _pageController = PageController(initialPage: widget.initialGroupIndex);
     _progressAnimController = AnimationController(vsync: this);
-    _musicController = StoryMusicController(
-      onError: _onMusicControllerError,
-    );
+    _musicController = StoryMusicController(onError: _onMusicControllerError);
     _progressAnimController.addListener(_onProgressUpdate);
     _progressAnimController.addStatusListener(_onProgressComplete);
     _setupLifecycleListener();
@@ -425,6 +463,7 @@ class _VStoryViewerState extends State<VStoryViewer>
   }
 
   void _onProgressUpdate() {
+    if (_isClosed || _isPlayerTimedVideo) return;
     _controller.setProgress(_progressAnimController.value);
     final now = DateTime.now();
     if (_lastProgressCallback == null ||
@@ -436,6 +475,10 @@ class _VStoryViewerState extends State<VStoryViewer>
         _progressAnimController.value,
       );
     }
+    _synchronizeMusicIfDue(now);
+  }
+
+  void _synchronizeMusicIfDue(DateTime now) {
     if (_lastMusicSync == null ||
         now.difference(_lastMusicSync!) >= StoryMusicController.syncInterval) {
       _lastMusicSync = now;
@@ -444,7 +487,7 @@ class _VStoryViewerState extends State<VStoryViewer>
   }
 
   void _onProgressComplete(AnimationStatus status) {
-    if (status == AnimationStatus.completed) {
+    if (!_isClosed && status == AnimationStatus.completed) {
       widget.onStoryViewed?.call(
         _controller.currentGroup,
         _controller.currentItem,
@@ -453,16 +496,51 @@ class _VStoryViewerState extends State<VStoryViewer>
     }
   }
 
-  Duration get _storyElapsed {
-    final duration = _progressAnimController.duration;
-    if (duration == null) return Duration.zero;
-    return Duration(
-      microseconds:
-          (duration.inMicroseconds * _progressAnimController.value).round(),
+  void _onVideoPlaybackProgress(int session, double progress) {
+    if (!mounted ||
+        _isClosed ||
+        session != _sessionId ||
+        _completedPlayerSession == session ||
+        !_isPlayerTimedVideo ||
+        !_isContentLoaded ||
+        _isPaused ||
+        !progress.isFinite) {
+      return;
+    }
+    if (_deferDuringBuild(() => _onVideoPlaybackProgress(session, progress))) {
+      return;
+    }
+    final normalized = progress.clamp(0.0, 1.0);
+    if (normalized >= 1) _completedPlayerSession = session;
+    _controller.setProgress(normalized);
+    _synchronizeMusicIfDue(DateTime.now());
+    widget.onProgress?.call(
+      _controller.currentGroup,
+      _controller.currentItem,
+      normalized,
     );
+    if (normalized >= 1 && mounted && !_isClosed && session == _sessionId) {
+      widget.onStoryViewed?.call(
+        _controller.currentGroup,
+        _controller.currentItem,
+      );
+      if (mounted && !_isClosed && session == _sessionId) _goToNext();
+    }
+  }
+
+  Duration get _storyElapsed {
+    final duration = _isPlayerTimedVideo
+        ? _contentDuration
+        : _progressAnimController.duration;
+    if (duration == null || duration <= Duration.zero) return Duration.zero;
+    final progress = _isPlayerTimedVideo
+        ? _controller.progress
+        : _progressAnimController.value;
+    return Duration(microseconds: (duration.inMicroseconds * progress).round());
   }
 
   void _pauseProgress([_StoryPauseReason reason = _StoryPauseReason.manual]) {
+    if (_isClosed) return;
     final wasPaused = _isPaused;
     if (!_pauseReasons.add(reason)) return;
     if (!wasPaused) {
@@ -478,18 +556,18 @@ class _VStoryViewerState extends State<VStoryViewer>
     _StoryPauseReason reason = _StoryPauseReason.manual,
     bool notify = true,
   ]) {
+    if (_isClosed) return;
     final wasPaused = _isPaused;
     if (!_pauseReasons.remove(reason)) return;
     if (wasPaused && !_isPaused) {
       if (_isContentLoaded && _isMusicSettled) {
         _controller.setState(StoryState.playing);
-        if (_progressAnimController.status != AnimationStatus.completed) {
+        if (!_isPlayerTimedVideo &&
+            _progressAnimController.status != AnimationStatus.completed) {
           _progressAnimController.forward();
         }
         if (_isMusicAvailable) {
-          _runMusicOperation(
-            _resumeMusicAtTimeline(_storyElapsed),
-          );
+          _runMusicOperation(_resumeMusicAtTimeline(_storyElapsed));
         }
       }
       if (notify) {
@@ -506,9 +584,7 @@ class _VStoryViewerState extends State<VStoryViewer>
     final session = _sessionId;
     final group = _controller.currentGroup;
     final story = _controller.currentItem;
-    unawaited(
-      _guardMusicOperation(operation, session, group, story),
-    );
+    unawaited(_guardMusicOperation(operation, session, group, story));
   }
 
   Future<void> _resumeMusicAtTimeline(Duration initialPosition) async {
@@ -533,9 +609,7 @@ class _VStoryViewerState extends State<VStoryViewer>
     final session = _sessionId;
     final group = _controller.currentGroup;
     final story = _controller.currentItem;
-    unawaited(
-      _disableMusic(error, stackTrace, session, group, story),
-    );
+    unawaited(_disableMusic(error, stackTrace, session, group, story));
   }
 
   Future<void> _disableMusic(
@@ -545,7 +619,7 @@ class _VStoryViewerState extends State<VStoryViewer>
     VStoryGroup group,
     VStoryItem story,
   ) async {
-    if (!mounted || session != _sessionId || !_isMusicAvailable) {
+    if (!mounted || _isClosed || session != _sessionId || !_isMusicAvailable) {
       return;
     }
     _isMusicAvailable = false;
@@ -563,6 +637,8 @@ class _VStoryViewerState extends State<VStoryViewer>
   }
 
   void _beginStorySession({bool updateUi = true}) {
+    if (_isClosed) return;
+    _completedPlayerSession = null;
     final session = ++_sessionId;
     final group = _controller.currentGroup;
     final story = _controller.currentItem;
@@ -606,17 +682,17 @@ class _VStoryViewerState extends State<VStoryViewer>
             volume: _effectiveMusicVolume(music),
           )
           .timeout(_musicPreparationTimeout);
-      if (!mounted || session != _sessionId) return;
+      if (!mounted || _isClosed || session != _sessionId) return;
       _musicSourceDuration = preparation.sourceDuration;
       await _musicController
           .setVolume(_effectiveMusicVolume(music))
           .timeout(const Duration(seconds: 1));
-      if (!mounted || session != _sessionId) return;
+      if (!mounted || _isClosed || session != _sessionId) return;
       _isMusicAvailable = true;
       _isMusicSettled = true;
       _tryStartSession(session);
     } catch (error, stackTrace) {
-      if (!mounted || session != _sessionId) return;
+      if (!mounted || _isClosed || session != _sessionId) return;
       _isMusicSettled = true;
       _isMusicAvailable = false;
       _musicSourceDuration = null;
@@ -631,7 +707,10 @@ class _VStoryViewerState extends State<VStoryViewer>
   }
 
   void _tryStartSession(int session) {
-    if (session != _sessionId || !_isContentLoaded || !_isMusicSettled) {
+    if (_isClosed ||
+        session != _sessionId ||
+        !_isContentLoaded ||
+        !_isMusicSettled) {
       return;
     }
     var storyDuration = StoryDurationResolver.resolve(
@@ -648,18 +727,24 @@ class _VStoryViewerState extends State<VStoryViewer>
   }
 
   void _goToNext() {
+    if (_isClosed || _isCompleting) return;
     if (!_controller.next()) {
       if (!_controller.nextGroup()) {
+        _isCompleting = true;
         widget.onComplete?.call(
           _controller.currentGroup,
           _controller.currentItem,
         );
         _close();
       } else {
-        _pageController.nextPage(
-          duration: const Duration(milliseconds: 400),
-          curve: Curves.easeInOut,
-        );
+        if (widget.config.enableGroupTransitions) {
+          _pageController.nextPage(
+            duration: const Duration(milliseconds: 400),
+            curve: Curves.easeInOut,
+          );
+        } else {
+          _pageController.jumpToPage(_controller.currentGroupIndex);
+        }
         _beginStorySession();
       }
     } else {
@@ -668,15 +753,22 @@ class _VStoryViewerState extends State<VStoryViewer>
   }
 
   void _goToPrevious() {
+    if (_isClosed || _isCompleting) return;
     if (_controller.previous()) {
       widget.onSkip?.call(_controller.currentGroup, _controller.currentItem);
       _beginStorySession();
     } else if (_controller.previousGroup()) {
       widget.onSkip?.call(_controller.currentGroup, _controller.currentItem);
-      _pageController.previousPage(
-        duration: const Duration(milliseconds: 400),
-        curve: Curves.easeInOut,
-      );
+      if (widget.config.enableGroupTransitions) {
+        _pageController.previousPage(
+          duration: const Duration(milliseconds: 400),
+          curve: Curves.easeInOut,
+        );
+      } else {
+        _pageController.jumpToPage(_controller.currentGroupIndex);
+      }
+      _beginStorySession();
+    } else if (_isPlayerTimedVideo) {
       _beginStorySession();
     } else {
       if (_isPaused) {
@@ -684,18 +776,23 @@ class _VStoryViewerState extends State<VStoryViewer>
       } else {
         _progressAnimController.forward(from: 0);
         if (_isMusicAvailable) {
-          _runMusicOperation(
-            _resumeMusicAtTimeline(Duration.zero),
-          );
+          _runMusicOperation(_resumeMusicAtTimeline(Duration.zero));
         }
       }
     }
   }
 
   void _close() {
+    if (_isClosed || !mounted) return;
+    _isClosed = true;
+    ++_sessionId;
+    _autoSkipTimer?.cancel();
+    _progressAnimController.stop();
+    _controller.setState(StoryState.paused);
     unawaited(_musicController.stop().catchError((_) {}));
+    setState(() {});
     widget.onClose?.call(_controller.currentGroup, _controller.currentItem);
-    Navigator.of(context).pop();
+    if (widget.closeRouteOnDismiss && mounted) Navigator.of(context).pop();
   }
 
   bool _deferDuringBuild(VoidCallback callback) {
@@ -710,7 +807,9 @@ class _VStoryViewerState extends State<VStoryViewer>
   }
 
   void _onContentLoaded(int session, {Duration? duration}) {
-    if (session != _sessionId || _isContentLoaded) return;
+    if (!mounted || _isClosed || session != _sessionId || _isContentLoaded) {
+      return;
+    }
     if (_deferDuringBuild(
       () => _onContentLoaded(session, duration: duration),
     )) {
@@ -801,7 +900,7 @@ class _VStoryViewerState extends State<VStoryViewer>
   }
 
   void _onContentError(int session, VStoryError error) {
-    if (session != _sessionId) return;
+    if (!mounted || _isClosed || session != _sessionId) return;
     if (_deferDuringBuild(() => _onContentError(session, error))) return;
     widget.onError?.call(
       _controller.currentGroup,
@@ -839,6 +938,9 @@ class _VStoryViewerState extends State<VStoryViewer>
   }
 
   void _handleTapNavigation(Offset localPosition) {
+    if (_isClosed || _pauseReasons.contains(_StoryPauseReason.appLifecycle)) {
+      return;
+    }
     final isRtl = Directionality.of(context) == TextDirection.rtl;
     final screenWidth = MediaQuery.of(context).size.width;
     final leftThreshold = screenWidth * 0.5;
@@ -962,12 +1064,12 @@ class _VStoryViewerState extends State<VStoryViewer>
     borderRadius: BorderRadius.circular(8),
   );
   String? _getCaptionForStory(VStoryItem story) => switch (story) {
-        VImageStory s => s.caption,
-        VVideoStory s => s.caption,
-        VVoiceStory s => s.caption,
-        VCustomStory s => s.caption,
-        VTextStory() => null,
-      };
+    VImageStory s => s.caption,
+    VVideoStory s => s.caption,
+    VVoiceStory s => s.caption,
+    VCustomStory s => s.caption,
+    VTextStory() => null,
+  };
   @override
   Widget build(BuildContext context) {
     return KeyboardListener(
@@ -984,6 +1086,8 @@ class _VStoryViewerState extends State<VStoryViewer>
               controller: _pageController,
               itemCount: widget.storyGroups.length,
               scrollDirection: widget.config.groupScrollDirection,
+              enableCubeTransition: widget.config.enableCubeTransition,
+              animateTransitions: widget.config.enableGroupTransitions,
               onDragStart: () => _pauseProgress(_StoryPauseReason.groupDrag),
               onDragEnd: () => _resumeProgress(_StoryPauseReason.groupDrag),
               onDragCancel: () => _resumeProgress(_StoryPauseReason.groupDrag),
@@ -1092,7 +1196,8 @@ class _VStoryViewerState extends State<VStoryViewer>
             child: LayoutBuilder(
               builder: (context, constraints) {
                 final bottomPadding = MediaQuery.of(context).padding.bottom;
-                final footerHeight = (widget.config.showReplyField ||
+                final footerHeight =
+                    (widget.config.showReplyField ||
                         widget.config.footerBuilder != null)
                     ? 100.0 + bottomPadding
                     : 0.0;
@@ -1169,7 +1274,7 @@ class _VStoryViewerState extends State<VStoryViewer>
                                   ],
                                 ),
                               )
-                            : _CollapsedCaption(
+                            : VStoryCollapsedCaption(
                                 text: _getCaptionForStory(
                                   _controller.currentItem,
                                 )!,
@@ -1202,10 +1307,12 @@ class _VStoryViewerState extends State<VStoryViewer>
                         animation: _controller,
                         builder: (context, _) {
                           final storyCount = group.sortedStories.length;
-                          final currentIndex =
-                              isCurrentGroup ? _controller.currentItemIndex : 0;
-                          final progress =
-                              isCurrentGroup ? _controller.progress : 0.0;
+                          final currentIndex = isCurrentGroup
+                              ? _controller.currentItemIndex
+                              : 0;
+                          final progress = isCurrentGroup
+                              ? _controller.progress
+                              : 0.0;
                           // Use custom progress builder if provided
                           if (widget.config.progressBuilder != null) {
                             return widget.config.progressBuilder!(
@@ -1263,9 +1370,9 @@ class _VStoryViewerState extends State<VStoryViewer>
                                     _pauseProgress(_StoryPauseReason.callback);
                                     final shouldResume =
                                         await widget.onUserTap!(
-                                      _controller.currentGroup,
-                                      _controller.currentItem,
-                                    );
+                                          _controller.currentGroup,
+                                          _controller.currentItem,
+                                        );
                                     if (!mounted || session != _sessionId) {
                                       return;
                                     }
@@ -1275,16 +1382,16 @@ class _VStoryViewerState extends State<VStoryViewer>
                                     _resumeProgress(_StoryPauseReason.callback);
                                   }
                                 : null,
-                            onMenuTap: widget.onMenuTap != null &&
-                                    isCurrentGroup
+                            onMenuTap:
+                                widget.onMenuTap != null && isCurrentGroup
                                 ? () async {
                                     final session = _sessionId;
                                     _pauseProgress(_StoryPauseReason.callback);
                                     final shouldResume =
                                         await widget.onMenuTap!(
-                                      group,
-                                      _controller.currentItem,
-                                    );
+                                          group,
+                                          _controller.currentItem,
+                                        );
                                     if (!mounted || session != _sessionId) {
                                       return;
                                     }
@@ -1350,85 +1457,100 @@ class _VStoryViewerState extends State<VStoryViewer>
     final session = _sessionId;
     void onError(VStoryError error) => _onContentError(session, error);
     return switch (story) {
-      VImageStory() => config.imageBuilder != null
-          ? config.imageBuilder!(
-              context,
-              story,
-              () => _onContentLoaded(session),
-              onError,
-            )
-          : ImageContent(
-              key: ValueKey(
-                '${_controller.currentGroupIndex}_${_controller.currentItemIndex}_${session}_image',
+      VImageStory() =>
+        config.imageBuilder != null
+            ? config.imageBuilder!(
+                context,
+                story,
+                () => _onContentLoaded(session),
+                onError,
+              )
+            : ImageContent(
+                key: ValueKey(
+                  '${_controller.currentGroupIndex}_${_controller.currentItemIndex}_${session}_image',
+                ),
+                story: story,
+                onLoaded: () => _onContentLoaded(session),
+                onError: onError,
+                loadingBuilder: loadingBuilder,
+                errorBuilder: errorBuilder,
               ),
-              story: story,
-              onLoaded: () => _onContentLoaded(session),
-              onError: onError,
-              loadingBuilder: loadingBuilder,
-              errorBuilder: errorBuilder,
-            ),
       VTextStory() => TextContent(
-          key: ValueKey(
-            '${_controller.currentGroupIndex}_${_controller.currentItemIndex}_${session}_text',
-          ),
-          story: story,
-          onLoaded: () => _onContentLoaded(session),
+        key: ValueKey(
+          '${_controller.currentGroupIndex}_${_controller.currentItemIndex}_${session}_text',
         ),
-      VVideoStory() => config.videoBuilder != null
-          ? config.videoBuilder!(
-              context,
-              story,
-              _isPaused,
-              _customContentMuted,
-              (duration) => _onContentLoaded(session, duration: duration),
-              onError,
-            )
-          : VideoContent(
-              key: ValueKey(
-                '${_controller.currentGroupIndex}_${_controller.currentItemIndex}_${session}_video',
-              ),
-              story: story,
-              isPaused: _isPaused,
-              isMuted: _isMuted,
-              volume: _originalAudioVolume,
-              enableCaching: config.enableCaching,
-              onLoaded: (duration) =>
-                  _onContentLoaded(session, duration: duration),
-              onError: onError,
-              loadingBuilder: loadingBuilder,
-              errorBuilder: errorBuilder,
-            ),
-      VVoiceStory() => config.voiceBuilder != null
-          ? config.voiceBuilder!(
-              context,
-              story,
-              _isPaused,
-              _customContentMuted,
-              (duration) => _onContentLoaded(session, duration: duration),
-              onError,
-            )
-          : VoiceContent(
-              key: ValueKey(
-                '${_controller.currentGroupIndex}_${_controller.currentItemIndex}_${session}_voice',
-              ),
-              story: story,
-              isPaused: _isPaused,
-              isMuted: _isMuted,
-              volume: _originalAudioVolume,
-              enableCaching: config.enableCaching,
-              onLoaded: (duration) =>
-                  _onContentLoaded(session, duration: duration),
-              onError: onError,
-              loadingBuilder: loadingBuilder,
-              errorBuilder: errorBuilder,
-            ),
-      VCustomStory() => story.contentBuilder(
+        story: story,
+        onLoaded: () => _onContentLoaded(session),
+      ),
+      VVideoStory() when widget.playerTimedVideoBuilder != null => KeyedSubtree(
+        key: ValueKey(session),
+        child: widget.playerTimedVideoBuilder!(
           context,
+          story,
           _isPaused,
           _customContentMuted,
           (duration) => _onContentLoaded(session, duration: duration),
           onError,
+          (progress) => _onVideoPlaybackProgress(session, progress),
         ),
+      ),
+      VVideoStory() =>
+        config.videoBuilder != null
+            ? config.videoBuilder!(
+                context,
+                story,
+                _isPaused,
+                _customContentMuted,
+                (duration) => _onContentLoaded(session, duration: duration),
+                onError,
+              )
+            : VideoContent(
+                key: ValueKey(
+                  '${_controller.currentGroupIndex}_${_controller.currentItemIndex}_${session}_video',
+                ),
+                story: story,
+                isPaused: _isPaused,
+                isMuted: _isMuted,
+                volume: _originalAudioVolume,
+                enableCaching: config.enableCaching,
+                onLoaded: (duration) =>
+                    _onContentLoaded(session, duration: duration),
+                onError: onError,
+                loadingBuilder: loadingBuilder,
+                errorBuilder: errorBuilder,
+              ),
+      VVoiceStory() =>
+        config.voiceBuilder != null
+            ? config.voiceBuilder!(
+                context,
+                story,
+                _isPaused,
+                _customContentMuted,
+                (duration) => _onContentLoaded(session, duration: duration),
+                onError,
+              )
+            : VoiceContent(
+                key: ValueKey(
+                  '${_controller.currentGroupIndex}_${_controller.currentItemIndex}_${session}_voice',
+                ),
+                story: story,
+                isPaused: _isPaused,
+                isMuted: _isMuted,
+                volume: _originalAudioVolume,
+                enableCaching: config.enableCaching,
+                onLoaded: (duration) =>
+                    _onContentLoaded(session, duration: duration),
+                onError: onError,
+                loadingBuilder: loadingBuilder,
+                errorBuilder: errorBuilder,
+              ),
+      VCustomStory() => story.contentBuilder(
+        context,
+        _isPaused,
+        _customContentMuted,
+        (duration) => _onContentLoaded(session, duration: duration),
+        onError,
+      ),
     };
   }
 
@@ -1455,54 +1577,6 @@ class _VStoryViewerState extends State<VStoryViewer>
           ),
         ),
       ),
-    );
-  }
-}
-
-class _CollapsedCaption extends StatelessWidget {
-  const _CollapsedCaption({required this.text, required this.showMoreLabel});
-  final String text;
-  final String showMoreLabel;
-  @override
-  Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final textSpan = TextSpan(
-          text: text,
-          style: const TextStyle(color: Colors.white, fontSize: 14),
-        );
-        final tp = TextPainter(
-          text: textSpan,
-          maxLines: 2,
-          textDirection: Directionality.of(context),
-        )..layout(maxWidth: constraints.maxWidth);
-        final isOverflowing = tp.didExceedMaxLines;
-        return Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            Text(
-              text,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.center,
-              style: const TextStyle(color: Colors.white, fontSize: 14),
-            ),
-            if (isOverflowing)
-              Padding(
-                padding: const EdgeInsets.only(top: 4),
-                child: Text(
-                  showMoreLabel,
-                  style: const TextStyle(
-                    color: Colors.white70,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 14,
-                  ),
-                ),
-              ),
-          ],
-        );
-      },
     );
   }
 }

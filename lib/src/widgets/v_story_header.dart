@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:extended_image/extended_image.dart';
+
 import '../models/v_story_user.dart';
 import '../utils/time_formatter.dart';
 
@@ -245,8 +246,10 @@ class VStoryHeader extends StatelessWidget {
             // Menu button (three dots)
             if (showMenuButton && onMenuTap != null)
               IconButton(
-                icon: const Icon(CupertinoIcons.ellipsis_vertical,
-                    color: Colors.white),
+                icon: const Icon(
+                  CupertinoIcons.ellipsis_vertical,
+                  color: Colors.white,
+                ),
                 onPressed: onMenuTap,
               ),
             // Close button
@@ -271,8 +274,11 @@ class _UserAvatar extends StatelessWidget {
         width: 36,
         height: 36,
         color: Colors.grey[600],
-        child: const Icon(CupertinoIcons.person_fill,
-            color: Colors.white, size: 20),
+        child: const Icon(
+          CupertinoIcons.person_fill,
+          color: Colors.white,
+          size: 20,
+        ),
       );
     }
     return null;

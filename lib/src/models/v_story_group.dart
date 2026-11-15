@@ -47,10 +47,8 @@ class VStoryGroup {
   ///
   /// **Note:** Must not be empty. Throws assertion error if empty.
   final List<VStoryItem> stories;
-  const VStoryGroup({
-    required this.user,
-    required this.stories,
-  }) : assert(stories.length > 0, 'Stories list cannot be empty');
+  const VStoryGroup({required this.user, required this.stories})
+    : assert(stories.length > 0, 'Stories list cannot be empty');
 
   /// Returns only non-expired stories (less than 24 hours old).
   ///
@@ -129,10 +127,7 @@ class VStoryGroup {
   /// Creates a copy with updated values.
   ///
   /// Performs a deep copy of the stories list to prevent mutation issues.
-  VStoryGroup copyWith({
-    VStoryUser? user,
-    List<VStoryItem>? stories,
-  }) {
+  VStoryGroup copyWith({VStoryUser? user, List<VStoryItem>? stories}) {
     return VStoryGroup(
       user: user ?? this.user,
       stories: stories != null ? List.from(stories) : List.from(this.stories),

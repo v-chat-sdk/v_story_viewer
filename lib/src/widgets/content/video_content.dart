@@ -1,9 +1,11 @@
 import 'dart:async';
 import 'dart:io';
+
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
+
 import '../../models/v_story_error.dart';
 import '../../models/v_story_item.dart';
 import '../../models/v_story_config.dart';
@@ -68,7 +70,8 @@ class _VideoContentState extends State<VideoContent> {
       return;
     }
     final playbackChanged = widget.isPaused != oldWidget.isPaused;
-    final volumeChanged = widget.isMuted != oldWidget.isMuted ||
+    final volumeChanged =
+        widget.isMuted != oldWidget.isMuted ||
         widget.volume != oldWidget.volume;
     if (playbackChanged || volumeChanged) {
       Future.microtask(() async {
@@ -97,7 +100,8 @@ class _VideoContentState extends State<VideoContent> {
       return;
     }
     // Check if caching is supported and enabled
-    final shouldCache = widget.enableCaching &&
+    final shouldCache =
+        widget.enableCaching &&
         StoryCacheManager.isCachingSupported &&
         widget.story.cacheKey != null;
     if (!shouldCache) {
@@ -312,8 +316,8 @@ class _VideoContentState extends State<VideoContent> {
       _VideoLoadState.checkingCache => _buildLoading(null),
       _VideoLoadState.downloading => _buildLoading(_overallProgress),
       _VideoLoadState.initializing => _buildLoading(
-          _overallProgress,
-        ), // Show progress during init
+        _overallProgress,
+      ), // Show progress during init
     };
   }
 

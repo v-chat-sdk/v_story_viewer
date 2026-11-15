@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../models/v_story_item.dart';
 import '../../utils/text_parser.dart';
 
@@ -6,11 +7,7 @@ import '../../utils/text_parser.dart';
 class TextContent extends StatefulWidget {
   final VTextStory story;
   final VoidCallback onLoaded;
-  const TextContent({
-    super.key,
-    required this.story,
-    required this.onLoaded,
-  });
+  const TextContent({super.key, required this.story, required this.onLoaded});
   @override
   State<TextContent> createState() => _TextContentState();
 }
@@ -45,7 +42,8 @@ class _TextContentState extends State<TextContent> {
     if (story.textBuilder != null) {
       return story.textBuilder!(context, story.text);
     }
-    final defaultStyle = story.textStyle ??
+    final defaultStyle =
+        story.textStyle ??
         const TextStyle(
           color: Colors.white,
           fontSize: 28,
@@ -77,10 +75,7 @@ class _TextContentState extends State<TextContent> {
         fit: BoxFit.scaleDown,
         child: ConstrainedBox(
           constraints: BoxConstraints(maxWidth: maxWidth),
-          child: Text.rich(
-            parsedSpan,
-            textAlign: TextAlign.center,
-          ),
+          child: Text.rich(parsedSpan, textAlign: TextAlign.center),
         ),
       );
     }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:v_story_viewer/v_story_viewer.dart';
+
 import '../widgets/feature_card.dart';
 
 class AdvancedTab extends StatelessWidget {
@@ -21,8 +22,10 @@ class AdvancedTab extends StatelessWidget {
       children: [
         const Padding(
           padding: EdgeInsets.all(16),
-          child: Text('Advanced Features',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+          child: Text(
+            'Advanced Features',
+            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+          ),
         ),
         VStoryCircleList(
           storyGroups: stories,
@@ -55,8 +58,10 @@ class AdvancedTab extends StatelessWidget {
                 description: 'Grey ring when all stories viewed',
               ),
               const SizedBox(height: 24),
-              const Text('Quick Actions',
-                  style: TextStyle(fontWeight: FontWeight.bold)),
+              const Text(
+                'Quick Actions',
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
               const SizedBox(height: 12),
               Wrap(
                 spacing: 8,

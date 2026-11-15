@@ -16,8 +16,11 @@ void main() {
     test('equality uses id, name, and image URL', () {
       const user1 = VStoryUser(id: '1', name: 'User', imageUrl: 'url');
       const user2 = VStoryUser(id: '1', name: 'User', imageUrl: 'url');
-      const updatedProfile =
-          VStoryUser(id: '1', name: 'Updated User', imageUrl: 'new-url');
+      const updatedProfile = VStoryUser(
+        id: '1',
+        name: 'Updated User',
+        imageUrl: 'new-url',
+      );
 
       expect(user1, equals(user2));
       expect(user1.hashCode, equals(user2.hashCode));

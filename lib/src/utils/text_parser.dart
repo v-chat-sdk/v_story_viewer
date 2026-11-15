@@ -109,7 +109,7 @@ enum _ParsedType {
   email,
   mention,
   hashtag,
-  link
+  link,
 }
 
 class _ParsedElement {
@@ -154,18 +154,21 @@ class VTextParser {
     // Bold **text** or __text__
     _ParsedType.bold: RegExp(r'\*\*(.+?)\*\*|__(.+?)__'),
     // Italic *text* or _text_ (not preceded/followed by same char)
-    _ParsedType.italic:
-        RegExp(r'(?<!\*)\*([^*]+)\*(?!\*)|(?<!_)_([^_]+)_(?!_)'),
+    _ParsedType.italic: RegExp(
+      r'(?<!\*)\*([^*]+)\*(?!\*)|(?<!_)_([^_]+)_(?!_)',
+    ),
     // Inline code `code`
     _ParsedType.code: RegExp(r'`([^`]+)`'),
     // Email (before URL to avoid conflicts)
-    _ParsedType.email:
-        RegExp(r'[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}'),
+    _ParsedType.email: RegExp(
+      r'[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}',
+    ),
     // URL (http, https, www)
     _ParsedType.url: RegExp(r'https?://[^\s<>\[\]]+|www\.[^\s<>\[\]]+'),
     // Phone numbers
     _ParsedType.phone: RegExp(
-        r'(?:\+\d{1,3}[-.\s]?)?\(?\d{2,4}\)?[-.\s]?\d{3,4}[-.\s]?\d{3,4}'),
+      r'(?:\+\d{1,3}[-.\s]?)?\(?\d{2,4}\)?[-.\s]?\d{3,4}[-.\s]?\d{3,4}',
+    ),
     // Mention @username
     _ParsedType.mention: RegExp(r'@[\w]+'),
     // Hashtag #tag
@@ -179,8 +182,9 @@ class VTextParser {
     VTextParserConfig config = const VTextParserConfig(),
   }) {
     final elements = _parseText(text);
-    final spans =
-        elements.map((e) => _buildSpan(e, baseStyle, config)).toList();
+    final spans = elements
+        .map((e) => _buildSpan(e, baseStyle, config))
+        .toList();
     return TextSpan(children: spans, style: baseStyle);
   }
 
@@ -209,8 +213,9 @@ class VTextParser {
       final match = earliestMatch.match;
       // Add text before match
       if (match.start > 0) {
-        elements.add(_ParsedElement(
-            _ParsedType.text, remaining.substring(0, match.start)));
+        elements.add(
+          _ParsedElement(_ParsedType.text, remaining.substring(0, match.start)),
+        );
       }
       // Add matched element
       final element = _createElementFromMatch(match, matchType!);
@@ -249,7 +254,10 @@ class VTextParser {
   }
 
   TextSpan _buildSpan(
-      _ParsedElement element, TextStyle baseStyle, VTextParserConfig config) {
+    _ParsedElement element,
+    TextStyle baseStyle,
+    VTextParserConfig config,
+  ) {
     switch (element.type) {
       case _ParsedType.text:
         return TextSpan(text: element.text);
@@ -258,18 +266,21 @@ class VTextParser {
             config.boldStyle ?? baseStyle.copyWith(fontWeight: FontWeight.bold);
         return TextSpan(text: element.text, style: style);
       case _ParsedType.italic:
-        final style = config.italicStyle ??
+        final style =
+            config.italicStyle ??
             baseStyle.copyWith(fontStyle: FontStyle.italic);
         return TextSpan(text: element.text, style: style);
       case _ParsedType.code:
-        final style = config.codeStyle ??
+        final style =
+            config.codeStyle ??
             baseStyle.copyWith(
               fontFamily: 'monospace',
               backgroundColor: Colors.black26,
             );
         return TextSpan(text: element.text, style: style);
       case _ParsedType.link:
-        final style = config.urlStyle ??
+        final style =
+            config.urlStyle ??
             baseStyle.copyWith(
               color: Colors.lightBlueAccent,
               decoration: TextDecoration.underline,
@@ -279,11 +290,12 @@ class VTextParser {
           style: style,
           recognizer: config.onUrlTap != null
               ? (TapGestureRecognizer()
-                ..onTap = () => config.onUrlTap!(element.url ?? element.text))
+                  ..onTap = () => config.onUrlTap!(element.url ?? element.text))
               : null,
         );
       case _ParsedType.url:
-        final style = config.urlStyle ??
+        final style =
+            config.urlStyle ??
             baseStyle.copyWith(
               color: Colors.lightBlueAccent,
               decoration: TextDecoration.underline,
@@ -293,11 +305,12 @@ class VTextParser {
           style: style,
           recognizer: config.onUrlTap != null
               ? (TapGestureRecognizer()
-                ..onTap = () => config.onUrlTap!(element.text))
+                  ..onTap = () => config.onUrlTap!(element.text))
               : null,
         );
       case _ParsedType.phone:
-        final style = config.phoneStyle ??
+        final style =
+            config.phoneStyle ??
             baseStyle.copyWith(
               color: Colors.greenAccent,
               decoration: TextDecoration.underline,
@@ -307,11 +320,12 @@ class VTextParser {
           style: style,
           recognizer: config.onPhoneTap != null
               ? (TapGestureRecognizer()
-                ..onTap = () => config.onPhoneTap!(element.text))
+                  ..onTap = () => config.onPhoneTap!(element.text))
               : null,
         );
       case _ParsedType.email:
-        final style = config.emailStyle ??
+        final style =
+            config.emailStyle ??
             baseStyle.copyWith(
               color: Colors.orangeAccent,
               decoration: TextDecoration.underline,
@@ -321,11 +335,12 @@ class VTextParser {
           style: style,
           recognizer: config.onEmailTap != null
               ? (TapGestureRecognizer()
-                ..onTap = () => config.onEmailTap!(element.text))
+                  ..onTap = () => config.onEmailTap!(element.text))
               : null,
         );
       case _ParsedType.mention:
-        final style = config.mentionStyle ??
+        final style =
+            config.mentionStyle ??
             baseStyle.copyWith(
               color: Colors.cyanAccent,
               fontWeight: FontWeight.w600,
@@ -335,11 +350,13 @@ class VTextParser {
           style: style,
           recognizer: config.onMentionTap != null
               ? (TapGestureRecognizer()
-                ..onTap = () => config.onMentionTap!(element.text.substring(1)))
+                  ..onTap = () =>
+                      config.onMentionTap!(element.text.substring(1)))
               : null,
         );
       case _ParsedType.hashtag:
-        final style = config.hashtagStyle ??
+        final style =
+            config.hashtagStyle ??
             baseStyle.copyWith(
               color: Colors.pinkAccent,
               fontWeight: FontWeight.w600,
@@ -349,7 +366,8 @@ class VTextParser {
           style: style,
           recognizer: config.onHashtagTap != null
               ? (TapGestureRecognizer()
-                ..onTap = () => config.onHashtagTap!(element.text.substring(1)))
+                  ..onTap = () =>
+                      config.onHashtagTap!(element.text.substring(1)))
               : null,
         );
     }

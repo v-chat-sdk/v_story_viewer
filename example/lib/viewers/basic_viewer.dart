@@ -35,9 +35,9 @@ void openBasicViewer(
           return await showStoryMenu(context, group, item);
         },
         onSwipeUp: (group, item) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Swipe up detected!')),
-          );
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(const SnackBar(content: Text('Swipe up detected!')));
         },
         onError: (group, item, error) {
           debugPrint('Error: $error');

@@ -18,7 +18,8 @@ List<VStoryGroup> createMusicStories() {
       ),
       stories: [
         VTextStory(
-          text: 'KEEP STORY DURATION\n\n'
+          text:
+              'KEEP STORY DURATION\n\n'
               'This story lasts 10 seconds.\n'
               'The 4-second music clip loops.\n\n'
               'Press and hold to test synchronized pause and resume.',
@@ -52,7 +53,8 @@ List<VStoryGroup> createMusicStories() {
           ),
         ),
         VTextStory(
-          text: 'SHORTEST DURATION\n\n'
+          text:
+              'SHORTEST DURATION\n\n'
               'The story requests 10 seconds.\n'
               'The selected music clip is 5 seconds.\n\n'
               'The story should advance after 5 seconds.',

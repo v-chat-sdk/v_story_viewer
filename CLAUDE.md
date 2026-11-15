@@ -1,144 +1,67 @@
-# v_story_viewer Package
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
 ## Overview
-Flutter package for WhatsApp/Instagram-like story viewing with 3D cube transitions.
+
+Flutter package (`v_story_viewer` on pub.dev) for WhatsApp/Instagram-style story viewing: image, video, text, voice, and fully custom stories with 3D cube transitions. Pure UI + local state — no backend calls; the host app owns seen-state and persistence via callbacks. Contributor guidance also lives in `AGENTS.md`.
+
+## Commands
+
+```bash
+flutter pub get                                  # install deps
+flutter analyze                                  # lint (flutter_lints defaults, no custom rules)
+flutter test                                     # run tests (single file: test/v_story_viewer_test.dart)
+flutter test --plain-name "<test name>"          # run one test by name
+dart format lib test example/lib                 # format
+cd example && flutter pub get && flutter run -d <device>   # demo app
+```
+
+The `example/` app is the integration/visual test surface — tabs for basic, advanced, custom-content, and vertical-paging demos. Run it to verify gesture/media behavior; unit tests only cover models and controller.
 
 ## Architecture
 
-```
-lib/
-├── v_story_viewer.dart              # Public exports only
-└── src/
-    ├── models/
-    │   ├── v_story_item.dart        # Sealed class: VImageStory, VVideoStory, VTextStory, VVoiceStory
-    │   ├── v_story_group.dart       # User's story collection with expiry filtering
-    │   ├── v_story_user.dart        # User info (id, name, imageUrl)
-    │   └── v_story_config.dart      # Optional configuration
-    ├── widgets/
-    │   ├── v_story_circle.dart      # Avatar with segmented gradient ring
-    │   ├── v_story_circle_list.dart # Horizontal scrollable list
-    │   ├── v_story_viewer.dart      # Full-screen viewer with gestures
-    │   ├── v_story_header.dart      # Back, avatar, name, time, menu, close
-    │   ├── v_story_progress.dart    # Segmented LinearProgressIndicator
-    │   ├── v_story_reply_field.dart # Bottom reply input
-    │   └── content/
-    │       ├── image_content.dart   # extended_image with retry
-    │       ├── video_content.dart   # video_player with auto-duration
-    │       ├── text_content.dart    # Auto-fit text, solid background
-    │       └── voice_content.dart   # audioplayers with Slider
-    ├── controllers/
-    │   └── story_controller.dart    # ChangeNotifier for state
-    ├── painters/
-    │   └── circle_ring_painter.dart # CustomPainter for gradient ring
-    ├── transitions/
-    │   └── cube_page_view.dart      # 3D Matrix4 cube effect
-    └── utils/
-        ├── retry_helper.dart        # Exponential backoff (1s, 2s, 4s, 8s, 16s)
-        └── time_formatter.dart      # Relative time display
-```
+Public API is exported only through `lib/v_story_viewer.dart`; everything under `lib/src/` is implementation. Never expose internal helpers directly.
 
-## Dependencies
-- `video_player: ^2.10.1` - Video playback
-- `extended_image: ^10.0.1` - Image loading with state callbacks
-- `audioplayers: ^6.5.1` - Audio playback
+- **Models** (`src/models/`)
+  - `v_story_item.dart` — `sealed class VStoryItem` with five `final` subclasses: `VImageStory`, `VVideoStory`, `VTextStory`, `VVoiceStory`, `VCustomStory`. Content rendering selects via exhaustive `switch`; adding a variant means updating every switch (compiler enforces) plus the content widget set.
+  - `v_story_error.dart` — `sealed class VStoryError` (Load/Network/Timeout/Cache/Format/Permission), surfaced through `onError` and `errorBuilder`.
+  - `v_story_config.dart` — `VStoryConfig`: visibility flags, cache limits, `groupScrollDirection`, `VStoryTexts` (i18n strings), and all customization builder typedefs (loading, error, header, footer, progress, image, video, voice). Has named presets `.forOwner()`, `.forViewer()`, `.minimal()` — a new config field must be threaded through the default constructor, all three presets, and `copyWith`.
+- **Controller** (`src/controllers/story_controller.dart`) — internal `ChangeNotifier` holding group/item index, `StoryState` (loading/playing/paused/error), and progress. Users interact via `VStoryViewer` callbacks, not the controller.
+- **Viewer** (`src/widgets/v_story_viewer.dart`, ~1200 lines) — the orchestrator. Owns the progress `AnimationController`, pointer-based tap-vs-hold detection (200 ms / 20 px thresholds), keyboard controls (arrows/space/escape), `AppLifecycleListener` for background pause, preload queue (max 2 concurrent), and immersive system UI mode.
+- **Content widgets** (`src/widgets/content/`) — one widget per story type: `extended_image` (images, load-state callbacks), `video_player`, `audioplayers`.
+- **Cache** (`src/utils/story_cache_manager.dart`) — `flutter_cache_manager` wrapper. Mobile-only (`StoryCacheManager.isCachingSupported`); web/desktop always stream from URL.
+- **Text parser** (`src/utils/text_parser.dart`) — regex-based, zero-dependency parsing for `VTextStory` (`enableParsing: true`): bold/italic/code, URLs, emails, phones, @mentions, #hashtags, with per-type tap callbacks and styles in `VTextParserConfig`.
+- **Transitions** (`src/transitions/cube_page_view.dart`) — Matrix4 perspective cube between user groups, bouncing physics.
 
-## Code Style
+### Load contract (core invariant)
 
-### Sealed Classes for Story Types
-```dart
-sealed class VStoryItem {
-  final Duration? duration;
-  final DateTime createdAt;
-  bool get isExpired => DateTime.now().difference(createdAt).inHours >= 24;
-}
-final class VImageStory extends VStoryItem { ... }
-final class VVideoStory extends VStoryItem { ... }
-final class VTextStory extends VStoryItem { ... }
-final class VVoiceStory extends VStoryItem { ... }
-```
+Progress never advances until content reports ready. Every content widget — and every custom `imageBuilder` / `videoBuilder` / `voiceBuilder` / `VCustomStory.contentBuilder` — receives an `onLoaded` callback and MUST call it: video/voice pass real media duration, custom passes a duration or `null` (falls back to `config.defaultDuration`). If `onLoaded` is never called, the story never advances. Failures go through `onError` → exponential backoff retry (1s, 2s, 4s, 8s, 16s) → auto-skip 5s after final failure.
 
-### Switch Expression for Content Rendering
-```dart
-Widget _buildContent(VStoryItem story) => switch (story) {
-  VImageStory s => ImageContent(story: s, ...),
-  VVideoStory s => VideoContent(story: s, ...),
-  VTextStory s => TextContent(story: s, ...),
-  VVoiceStory s => VoiceContent(story: s, ...),
-};
-```
+### Sorted-order indexing
 
-### Use Flutter Built-ins
-- `LinearProgressIndicator` for progress bar
-- `Slider` for voice seek (not custom waveform)
-- `CircularProgressIndicator` for loading states
-- `AnimationController` for progress timing
+`StoryController` navigates `VStoryGroup.sortedStories` — unseen first, then seen, expired filtered out — NOT the raw `stories` list. The `item` passed to callbacks refers to that sorted order. `previousGroup()` lands on the LAST story of the previous group (Instagram behavior).
 
-### Memory Optimization
-- Immediate dispose of video/audio controllers
-- Re-initialize on return to story
-- No preloading of next user's content
+### Vertical mode caveat
 
-### RTL Support
-```dart
-final isRtl = Directionality.of(context) == TextDirection.rtl;
-// Swap left/right tap areas for RTL
-```
+`groupScrollDirection: Axis.vertical` replaces the cube with a plain `PageView` and disables swipe-up/down callbacks (gesture conflict).
 
-### Keyboard Navigation (Desktop/Web)
-- Left Arrow: Previous story
-- Right Arrow: Next story
-- Space: Pause/Resume
-- Escape: Close viewer
+## Conventions
 
-## Key Patterns
-
-### Progress Bar Sync
-Progress bar pauses while content is loading:
-```dart
-onLoadStateChanged: (state) {
-  if (state is ExtendedImageLoadedState) {
-    onLoaded();  // Resume progress
-  }
-}
-```
-
-### 3D Cube Transition
-Uses Matrix4 for perspective transform between users:
-```dart
-transform: Matrix4.identity()
-  ..setEntry(3, 2, 0.001)
-  ..rotateY(rotationAngle),
-```
-
-### Exponential Backoff Retry
-5 attempts with delays: 1s, 2s, 4s, 8s, 16s
-Auto-skip after 5s on final failure.
-
-### 24h Story Expiry
-```dart
-bool get isExpired => DateTime.now().difference(createdAt).inHours >= 24;
-```
-
-## Callbacks
-All exposed for user control:
-- `onComplete` - All stories viewed
-- `onClose` - Viewer closed
-- `onStoryViewed(groupIndex, itemIndex)` - Track seen state
-- `onPause` / `onResume` - Long press events
-- `onSkip(groupIndex, itemIndex)` - Story skipped
-- `onReply(text, groupIndex, itemIndex)` - Reply submitted
-- `onProgress(progress, groupIndex, itemIndex)` - Progress updates
-- `onError(error, groupIndex, itemIndex)` - Load failures
-- `onLoad(groupIndex, itemIndex)` - Content loaded
-- `onSwipeUp(groupIndex, itemIndex)` - Swipe up gesture
-- `onUserTap(user)` - Header user tap
-- `onMenuTap(groupIndex, itemIndex)` - Menu button tap
+- Callbacks pass rich objects `(VStoryGroup group, VStoryItem item, ...)` — never bare indexes.
+- `onUserTap` / `onMenuTap` return `Future<bool>`: viewer pauses until the future completes; the returned bool decides whether playback resumes.
+- The viewer never mutates `isSeen` — host app tracks it via `onStoryViewed` and rebuilds groups.
+- 24h expiry from `createdAt`, computed in UTC (`isExpired`).
+- RTL: left/right tap zones swap based on `Directionality.of(context)`.
+- Prefer Flutter built-ins (`LinearProgressIndicator`, `Slider`, `AnimationController`) and existing deps before adding packages.
+- Media controllers dispose immediately on navigation, re-initialize on return; no preloading of the next user's content beyond the bounded preload queue.
+- Max 20 ring segments in `VStoryCircle` (performance).
+- Models are immutable with `copyWith`; keep `const` constructors.
+- Conventional Commits (`feat:`, `fix:`, `docs:`, `chore:`). User-facing changes update `README.md`, `CHANGELOG.md`, and the `pubspec.yaml` version together.
 
 ## Rules
-1. No backend APIs - UI + state management only
-2. User manages seen state via callbacks
-3. Max 20 ring segments (performance)
-4. Filter expired stories in release, assert in debug
-5. Auto-duration from video/audio media
-6. Bouncing physics for cube transition
-7. **always ask me questions** to get very clear understand of what you are coding this is very important 
+
+1. No backend APIs — UI + state management only.
+2. Preserve the sealed-class + exhaustive-switch design for story types and errors.
+3. New public types must be exported from `lib/v_story_viewer.dart` and doc-commented.
+4. **Always ask clarifying questions** before coding to get a very clear understanding of the requirement — this is very important.

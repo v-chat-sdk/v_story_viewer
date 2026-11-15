@@ -47,12 +47,21 @@ class _AnimatedGradientContentState extends State<AnimatedGradientContent>
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
               colors: [
-                Color.lerp(const Color(0xFFEC4899), const Color(0xFF6366F1),
-                    _controller.value)!,
-                Color.lerp(const Color(0xFF6366F1), const Color(0xFF10B981),
-                    _controller.value)!,
-                Color.lerp(const Color(0xFF10B981), const Color(0xFFF59E0B),
-                    _controller.value)!,
+                Color.lerp(
+                  const Color(0xFFEC4899),
+                  const Color(0xFF6366F1),
+                  _controller.value,
+                )!,
+                Color.lerp(
+                  const Color(0xFF6366F1),
+                  const Color(0xFF10B981),
+                  _controller.value,
+                )!,
+                Color.lerp(
+                  const Color(0xFF10B981),
+                  const Color(0xFFF59E0B),
+                  _controller.value,
+                )!,
               ],
             ),
           ),

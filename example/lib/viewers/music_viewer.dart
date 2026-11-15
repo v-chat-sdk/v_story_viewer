@@ -25,15 +25,12 @@ void openMusicViewer(
         onError: (group, item, error) {
           debugPrint('Story failed for ${group.user.name}: $error');
         },
-        onPause: (group, item) => debugPrint(
-          'Paused story and music for ${group.user.name}',
-        ),
-        onResume: (group, item) => debugPrint(
-          'Resumed story and music for ${group.user.name}',
-        ),
-        onSkip: (group, item) => debugPrint(
-          'Skipped story from ${group.user.name}',
-        ),
+        onPause: (group, item) =>
+            debugPrint('Paused story and music for ${group.user.name}'),
+        onResume: (group, item) =>
+            debugPrint('Resumed story and music for ${group.user.name}'),
+        onSkip: (group, item) =>
+            debugPrint('Skipped story from ${group.user.name}'),
       ),
     ),
   );

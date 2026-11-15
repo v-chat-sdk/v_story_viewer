@@ -31,11 +31,7 @@ void main() {
 
   test('previous-group page confirmation clears backward navigation state', () {
     final controller = StoryController(
-      storyGroups: [
-        group('first', 2),
-        group('second', 2),
-        group('third', 2),
-      ],
+      storyGroups: [group('first', 2), group('second', 2), group('third', 2)],
       initialGroupIndex: 2,
     );
 

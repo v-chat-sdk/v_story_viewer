@@ -48,7 +48,7 @@ final class AudioplayersStoryMusicAudioPlayer implements StoryMusicAudioPlayer {
   final AudioPlayer _player;
 
   AudioplayersStoryMusicAudioPlayer([AudioPlayer? player])
-      : _player = player ?? AudioPlayer();
+    : _player = player ?? AudioPlayer();
 
   @override
   Stream<void> get onComplete => _player.onPlayerComplete;
@@ -178,10 +178,8 @@ class StoryMusicController {
   bool _syncPending = false;
   bool _disposed = false;
 
-  StoryMusicController({
-    StoryMusicAudioPlayer? player,
-    this.onError,
-  }) : _player = player ?? AudioplayersStoryMusicAudioPlayer() {
+  StoryMusicController({StoryMusicAudioPlayer? player, this.onError})
+    : _player = player ?? AudioplayersStoryMusicAudioPlayer() {
     _completionSubscription = _player.onComplete.listen((_) {
       unawaited(_handleCompletionSafely());
     });

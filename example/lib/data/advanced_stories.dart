@@ -82,8 +82,10 @@ List<VStoryGroup> createAdvancedStories() {
                 top: 100,
                 left: 16,
                 child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 8,
+                  ),
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(20),
@@ -93,8 +95,10 @@ List<VStoryGroup> createAdvancedStories() {
                     children: [
                       Icon(Icons.location_on, color: Colors.red, size: 16),
                       SizedBox(width: 4),
-                      Text('New York City',
-                          style: TextStyle(fontWeight: FontWeight.w600)),
+                      Text(
+                        'New York City',
+                        style: TextStyle(fontWeight: FontWeight.w600),
+                      ),
                     ],
                   ),
                 ),
@@ -104,8 +108,10 @@ List<VStoryGroup> createAdvancedStories() {
                 bottom: 140,
                 left: 16,
                 child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 8,
+                  ),
                   decoration: BoxDecoration(
                     color: Colors.blue.withValues(alpha: 0.8),
                     borderRadius: BorderRadius.circular(20),
@@ -113,7 +119,9 @@ List<VStoryGroup> createAdvancedStories() {
                   child: const Text(
                     '#travel #adventure',
                     style: TextStyle(
-                        color: Colors.white, fontWeight: FontWeight.w500),
+                      color: Colors.white,
+                      fontWeight: FontWeight.w500,
+                    ),
                   ),
                 ),
               ),

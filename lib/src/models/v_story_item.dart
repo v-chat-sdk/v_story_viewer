@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../utils/text_parser.dart';
 import 'v_story_error.dart';
 import 'v_story_music.dart';
@@ -174,9 +175,9 @@ final class VImageStory extends VStoryItem {
     super.overlayBuilder,
     super.music,
   }) : assert(
-          url != null || filePath != null,
-          'Either url or filePath must be provided',
-        );
+         url != null || filePath != null,
+         'Either url or filePath must be provided',
+       );
 
   /// Returns a unique cache key based on URL for caching purposes.
   ///
@@ -273,9 +274,9 @@ final class VVideoStory extends VStoryItem {
     super.overlayBuilder,
     super.music,
   }) : assert(
-          url != null || filePath != null,
-          'Either url or filePath must be provided',
-        );
+         url != null || filePath != null,
+         'Either url or filePath must be provided',
+       );
 
   /// Returns a unique cache key based on URL for caching purposes.
   ///
@@ -547,9 +548,9 @@ final class VVoiceStory extends VStoryItem {
     super.overlayBuilder,
     super.music,
   }) : assert(
-          url != null || filePath != null,
-          'Either url or filePath must be provided',
-        );
+         url != null || filePath != null,
+         'Either url or filePath must be provided',
+       );
 
   /// Returns a unique cache key based on URL for caching purposes.
   ///

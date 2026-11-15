@@ -97,10 +97,12 @@ class VStoryCircleConfig {
     this.ringWidth = 3.0,
     this.ringPadding = 3.0,
     this.segmentGap = 0.08,
-  })  : assert(size > 0, 'Size must be greater than 0'),
-        assert(ringWidth > 0, 'Ring width must be greater than 0'),
-        assert(segmentGap >= 0 && segmentGap < 1,
-            'Segment gap must be between 0 and 1 (exclusive)');
+  }) : assert(size > 0, 'Size must be greater than 0'),
+       assert(ringWidth > 0, 'Ring width must be greater than 0'),
+       assert(
+         segmentGap >= 0 && segmentGap < 1,
+         'Segment gap must be between 0 and 1 (exclusive)',
+       );
   VStoryCircleConfig copyWith({
     double? size,
     Color? unseenColor,
@@ -108,13 +110,12 @@ class VStoryCircleConfig {
     double? ringWidth,
     double? ringPadding,
     double? segmentGap,
-  }) =>
-      VStoryCircleConfig(
-        size: size ?? this.size,
-        unseenColor: unseenColor ?? this.unseenColor,
-        seenColor: seenColor ?? this.seenColor,
-        ringWidth: ringWidth ?? this.ringWidth,
-        ringPadding: ringPadding ?? this.ringPadding,
-        segmentGap: segmentGap ?? this.segmentGap,
-      );
+  }) => VStoryCircleConfig(
+    size: size ?? this.size,
+    unseenColor: unseenColor ?? this.unseenColor,
+    seenColor: seenColor ?? this.seenColor,
+    ringWidth: ringWidth ?? this.ringWidth,
+    ringPadding: ringPadding ?? this.ringPadding,
+    segmentGap: segmentGap ?? this.segmentGap,
+  );
 }

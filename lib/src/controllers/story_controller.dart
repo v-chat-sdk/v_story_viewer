@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+
 import '../models/v_story_group.dart';
 import '../models/v_story_item.dart';
 
@@ -83,13 +84,34 @@ class StoryController extends ChangeNotifier {
   ///
   /// [storyGroups] must not be empty.
   /// [initialGroupIndex] defaults to 0 (first user).
+  /// [initialItemIndex] addresses that group's sorted story list.
+  /// Throws [ArgumentError] for no groups and [RangeError] for invalid indices.
   StoryController({
     required this.storyGroups,
     int initialGroupIndex = 0,
-  })  : _currentGroupIndex = initialGroupIndex,
-        _currentItemIndex = 0,
-        _state = StoryState.loading,
-        _progress = 0.0;
+    int initialItemIndex = 0,
+  }) : _currentGroupIndex = initialGroupIndex,
+       _currentItemIndex = initialItemIndex,
+       _state = StoryState.loading,
+       _progress = 0.0 {
+    if (storyGroups.isEmpty) {
+      throw ArgumentError.value(
+        storyGroups,
+        'storyGroups',
+        'Must not be empty',
+      );
+    }
+    RangeError.checkValidIndex(
+      initialGroupIndex,
+      storyGroups,
+      'initialGroupIndex',
+    );
+    RangeError.checkValidIndex(
+      initialItemIndex,
+      currentGroup.sortedStories,
+      'initialItemIndex',
+    );
+  }
   // Getters
   int get currentGroupIndex => _currentGroupIndex;
   int get currentItemIndex => _currentItemIndex;

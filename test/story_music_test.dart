@@ -51,17 +51,17 @@ void main() {
     );
 
     VImageStory storyWith(VStoryMusicDurationPolicy policy) => VImageStory(
-          url: 'https://example.com/image.jpg',
-          duration: const Duration(seconds: 12),
-          music: VStoryMusic(
-            source: source,
-            clipStart: const Duration(seconds: 2),
-            clipEnd: const Duration(seconds: 10),
-            durationPolicy: policy,
-          ),
-          createdAt: DateTime.now(),
-          isSeen: false,
-        );
+      url: 'https://example.com/image.jpg',
+      duration: const Duration(seconds: 12),
+      music: VStoryMusic(
+        source: source,
+        clipStart: const Duration(seconds: 2),
+        clipEnd: const Duration(seconds: 10),
+        durationPolicy: policy,
+      ),
+      createdAt: DateTime.now(),
+      isSeen: false,
+    );
 
     test('keeps explicit story duration when requested', () {
       final duration = StoryDurationResolver.resolve(
@@ -100,9 +100,7 @@ void main() {
   group('StoryMusicSourceAdapter', () {
     test('supports URL sources and preserves MIME type', () async {
       final source = await StoryMusicSourceAdapter.resolve(
-        VPlatformFile.fromUrl(
-          networkUrl: 'https://example.com/music.mp3',
-        ),
+        VPlatformFile.fromUrl(networkUrl: 'https://example.com/music.mp3'),
         enableCaching: false,
       );
 
@@ -147,9 +145,7 @@ void main() {
     test('rejects a known non-audio file', () {
       expect(
         StoryMusicSourceAdapter.resolve(
-          VPlatformFile.fromUrl(
-            networkUrl: 'https://example.com/image.jpg',
-          ),
+          VPlatformFile.fromUrl(networkUrl: 'https://example.com/image.jpg'),
           enableCaching: false,
         ),
         throwsArgumentError,
@@ -164,10 +160,7 @@ void main() {
       );
       final controller = StoryMusicController(player: player);
       final music = VStoryMusic(
-        source: VPlatformFile.fromBytes(
-          name: 'music.mp3',
-          bytes: [1, 2, 3],
-        ),
+        source: VPlatformFile.fromBytes(name: 'music.mp3', bytes: [1, 2, 3]),
         clipStart: const Duration(seconds: 2),
         clipEnd: const Duration(seconds: 6),
         loop: true,
@@ -216,10 +209,7 @@ void main() {
       final controller = StoryMusicController(player: player);
       await controller.prepare(
         VStoryMusic(
-          source: VPlatformFile.fromBytes(
-            name: 'music.mp3',
-            bytes: [1, 2, 3],
-          ),
+          source: VPlatformFile.fromBytes(name: 'music.mp3', bytes: [1, 2, 3]),
           clipStart: const Duration(seconds: 2),
           clipEnd: const Duration(seconds: 6),
           loop: false,
@@ -238,36 +228,38 @@ void main() {
       await controller.dispose();
     });
 
-    test('reports loop restart failures without throwing from the stream',
-        () async {
-      final player = _FakeStoryMusicAudioPlayer(
-        duration: const Duration(seconds: 10),
-      );
-      Object? reportedError;
-      final controller = StoryMusicController(
-        player: player,
-        onError: (error, _) => reportedError = error,
-      );
-      await controller.prepare(
-        VStoryMusic(
-          source: VPlatformFile.fromBytes(
-            name: 'music.mp3',
-            bytes: [1, 2, 3],
+    test(
+      'reports loop restart failures without throwing from the stream',
+      () async {
+        final player = _FakeStoryMusicAudioPlayer(
+          duration: const Duration(seconds: 10),
+        );
+        Object? reportedError;
+        final controller = StoryMusicController(
+          player: player,
+          onError: (error, _) => reportedError = error,
+        );
+        await controller.prepare(
+          VStoryMusic(
+            source: VPlatformFile.fromBytes(
+              name: 'music.mp3',
+              bytes: [1, 2, 3],
+            ),
           ),
-        ),
-        enableCaching: false,
-        volume: 0.4,
-      );
-      await controller.resumeAt(Duration.zero);
+          enableCaching: false,
+          volume: 0.4,
+        );
+        await controller.resumeAt(Duration.zero);
 
-      player.throwOnSeek = true;
-      player.complete.add(null);
-      await Future<void>.delayed(Duration.zero);
-      await controller.setVolume(0.5);
+        player.throwOnSeek = true;
+        player.complete.add(null);
+        await Future<void>.delayed(Duration.zero);
+        await controller.setVolume(0.5);
 
-      expect(reportedError, isA<StateError>());
-      await controller.dispose();
-    });
+        expect(reportedError, isA<StateError>());
+        await controller.dispose();
+      },
+    );
 
     test('waits briefly for delayed source duration metadata', () async {
       final player = _FakeStoryMusicAudioPlayer();
@@ -278,10 +270,7 @@ void main() {
 
       final preparation = await controller.prepare(
         VStoryMusic(
-          source: VPlatformFile.fromBytes(
-            name: 'music.mp3',
-            bytes: [1, 2, 3],
-          ),
+          source: VPlatformFile.fromBytes(name: 'music.mp3', bytes: [1, 2, 3]),
         ),
         enableCaching: false,
         volume: 0.4,

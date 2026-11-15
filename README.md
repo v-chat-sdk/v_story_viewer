@@ -37,7 +37,7 @@ Add to your `pubspec.yaml`:
 
 ```yaml
 dependencies:
-  v_story_viewer: ^2.2.1
+  v_story_viewer: ^3.0.0
 ```
 
 Then run:
@@ -897,3 +897,57 @@ Contributions are welcome! Please feel free to submit a Pull Request.
 ## Issues
 
 Found a bug or have a feature request? Please open an issue on the [GitHub repository](https://github.com/v-chat-sdk/v_story_viewer/issues).
+
+## SDK requirements
+
+Requires Flutter 3.47 or newer and Dart >=3.13.0 <4.0.0. Verified with Flutter 3.47.8 / Dart 3.13.7 on 2026-11-04. The bundled Apple examples target iOS 15 and macOS 12.
+
+## Host-controlled story navigation and playback
+
+`initialItemIndex` selects an item inside the initial group's `sortedStories`
+list. It defaults to zero, and invalid group/item indices are rejected.
+
+Set `VStoryConfig.enableGroupTransitions` to `false` for immediate group changes
+from taps, keyboard navigation, automatic advance, and swipes. During a drag,
+the current group remains stationary. A completed swipe switches groups on
+release; short, cancelled, and boundary drags retain the current group.
+Horizontal gestures respect RTL, and drag callbacks retain playback pauses.
+When transitions are enabled, `enableCubeTransition: false` keeps ordinary page
+sliding without the cube effect. Both options default to `true` and are
+available in all configuration presets and `copyWith`.
+
+Hosts that own navigation can set `closeRouteOnDismiss: false` and handle
+`onClose`. The viewer then stops playback and reports dismissal once without
+popping the host's route. The default remains `true` for existing consumers.
+
+### Videos with a player-owned clock
+
+Use `playerTimedVideoBuilder` when a custom renderer owns actual video playback
+or trims a clip. It takes precedence over `config.videoBuilder` and receives:
+
+```dart
+Widget Function(
+  BuildContext context,
+  VVideoStory story,
+  bool paused,
+  bool muted,
+  ValueChanged<Duration> onLoaded,
+  ValueChanged<VStoryError> onError,
+  ValueChanged<double> onPlaybackProgress,
+)
+```
+
+The adapter must apply `paused`/`muted` to its player, call `onLoaded` with the
+played clip's duration, and report normalized progress from `0.0` to `1.0`
+relative to that clip. Actual playback progress updates the bar and reaching
+`1.0` advances once. This mode runs no independent duration timer; time spent
+buffering or paused must not advance the video story. The viewer ignores
+paused, non-finite, and stale-session reports and clamps finite progress to the
+valid range.
+
+Background music uses the reported clip duration and progress for its elapsed
+timeline, including pause/resume and drift synchronization. Existing duration
+and music-duration policies continue to govern ordinary timer-driven stories;
+the player owns auto-advance for videos using this builder. The renderer should
+release its player when disposed, and a new playback session receives a new
+widget subtree key.

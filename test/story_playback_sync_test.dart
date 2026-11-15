@@ -68,14 +68,15 @@ void main() {
           showHeader: false,
           showReplyField: false,
         ),
-        onPause: (_, __) => onPause?.call(),
-        onResume: (_, __) => onResume?.call(),
+        onPause: (_, _) => onPause?.call(),
+        onResume: (_, _) => onResume?.call(),
       ),
     );
   }
 
-  testWidgets('overlapping pause reasons do not resume each other',
-      (tester) async {
+  testWidgets('overlapping pause reasons do not resume each other', (
+    tester,
+  ) async {
     var pauseCount = 0;
     var resumeCount = 0;
     await tester.pumpWidget(
@@ -87,15 +88,9 @@ void main() {
     );
     await tester.pump();
 
-    tester.binding.handleAppLifecycleStateChanged(
-      AppLifecycleState.inactive,
-    );
-    tester.binding.handleAppLifecycleStateChanged(
-      AppLifecycleState.hidden,
-    );
-    tester.binding.handleAppLifecycleStateChanged(
-      AppLifecycleState.paused,
-    );
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
     await tester.pump();
     expect(pauseCount, 1);
 
@@ -107,21 +102,16 @@ void main() {
     await tester.pump();
     expect(resumeCount, 0);
 
-    tester.binding.handleAppLifecycleStateChanged(
-      AppLifecycleState.hidden,
-    );
-    tester.binding.handleAppLifecycleStateChanged(
-      AppLifecycleState.inactive,
-    );
-    tester.binding.handleAppLifecycleStateChanged(
-      AppLifecycleState.resumed,
-    );
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
     await tester.pump();
     expect(resumeCount, 1);
   });
 
-  testWidgets('quick next tap does not resume the outgoing story',
-      (tester) async {
+  testWidgets('quick next tap does not resume the outgoing story', (
+    tester,
+  ) async {
     var pauseCount = 0;
     var resumeCount = 0;
     await tester.pumpWidget(
@@ -143,8 +133,9 @@ void main() {
     expect(resumeCount, 0);
   });
 
-  testWidgets('custom image builder can report a cached load during build',
-      (tester) async {
+  testWidgets('custom image builder can report a cached load during build', (
+    tester,
+  ) async {
     var loadCount = 0;
     final group = VStoryGroup(
       user: const VStoryUser(
@@ -175,7 +166,7 @@ void main() {
               return _SynchronouslyLoadedImage(onLoaded: onLoaded);
             },
           ),
-          onLoad: (_, __) => loadCount++,
+          onLoad: (_, _) => loadCount++,
         ),
       ),
     );

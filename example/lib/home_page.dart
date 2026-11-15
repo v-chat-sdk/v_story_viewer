@@ -105,10 +105,7 @@ class _HomePageState extends State<HomePage>
       body: TabBarView(
         controller: _tabController,
         children: [
-          BasicTab(
-            stories: _basicStories,
-            onUserTap: _onBasicUserTap,
-          ),
+          BasicTab(stories: _basicStories, onUserTap: _onBasicUserTap),
           AdvancedTab(
             stories: _advancedStories,
             onUserTap: _onAdvancedUserTap,
@@ -116,14 +113,8 @@ class _HomePageState extends State<HomePage>
             onCustomHeaderViewer: () =>
                 openCustomHeaderViewer(context, _basicStories),
           ),
-          VerticalTab(
-            stories: _basicStories,
-            onUserTap: _onVerticalUserTap,
-          ),
-          CustomTab(
-            stories: _customStories,
-            onUserTap: _onCustomUserTap,
-          ),
+          VerticalTab(stories: _basicStories, onUserTap: _onVerticalUserTap),
+          CustomTab(stories: _customStories, onUserTap: _onCustomUserTap),
           MusicTab(
             stories: _musicStories,
             onUserTap: _onMusicUserTap,

@@ -42,8 +42,8 @@ class VStoryUser {
     required this.id,
     required this.name,
     required this.imageUrl,
-  })  : assert(id.length > 0, 'User id cannot be empty'),
-        assert(name.length > 0, 'User name cannot be empty');
+  }) : assert(id.length > 0, 'User id cannot be empty'),
+       assert(name.length > 0, 'User name cannot be empty');
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:v_story_viewer/v_story_viewer.dart';
+
 import '../dialogs/story_dialogs.dart';
 
 void openAdvancedViewer(
@@ -26,10 +27,7 @@ void openAdvancedViewer(
                   strokeWidth: 3,
                 ),
                 SizedBox(height: 16),
-                Text(
-                  'Loading...',
-                  style: TextStyle(color: Colors.white70),
-                ),
+                Text('Loading...', style: TextStyle(color: Colors.white70)),
               ],
             ),
           ),
@@ -68,9 +66,8 @@ void openAdvancedViewer(
         ),
         onStoryViewed: (group, item) => debugPrint('Advanced viewed'),
         onReply: (group, item, text) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Reply: $text')),
-          );
+          ScaffoldMessenger.of(context)
+              .showSnackBar(SnackBar(content: Text('Reply: $text')));
         },
         onMenuTap: (group, item) async =>
             await showStoryMenu(context, group, item),

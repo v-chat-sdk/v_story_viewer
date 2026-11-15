@@ -1,3 +1,15 @@
+## 3.0.0 - 2026-11-04
+
+- Add configurable instant Story-group navigation and optional cube effects, preserving RTL, cancelled drags, and pause/resume behavior.
+- Add validated initial item selection and host-owned route dismissal.
+- Add player-reported video progress and clip duration, without a competing timer, including background-music timeline synchronization.
+- Ignore stale, paused, non-finite, and repeated terminal progress reports; close/completion callbacks are delivered once.
+
+- Require Flutter >=3.47.0 and Dart >=3.13.0 <4.0.0 for this SDK update.
+- Refresh package and example dependency constraints to current stable releases as of 2026-11-04, subject to documented upstream compatibility constraints.
+- Validate with Flutter 3.47.8 / Dart 3.13.7 using fix, format, static analysis, and package/example tests.
+- Migrate the story-circle list to ScrollCacheExtent with the required rendering import.
+
 ## 2.2.1
 
 ### Fixes

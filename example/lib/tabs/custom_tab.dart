@@ -1,15 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:v_story_viewer/v_story_viewer.dart';
+
 import '../widgets/feature_card.dart';
 
 class CustomTab extends StatelessWidget {
   final List<VStoryGroup> stories;
   final void Function(VStoryGroup group, int index) onUserTap;
-  const CustomTab({
-    super.key,
-    required this.stories,
-    required this.onUserTap,
-  });
+  const CustomTab({super.key, required this.stories, required this.onUserTap});
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -17,8 +14,10 @@ class CustomTab extends StatelessWidget {
       children: [
         const Padding(
           padding: EdgeInsets.all(16),
-          child: Text('Custom Stories (VCustomStory)',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+          child: Text(
+            'Custom Stories (VCustomStory)',
+            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+          ),
         ),
         VStoryCircleList(
           storyGroups: stories,
@@ -63,8 +62,10 @@ class CustomTab extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('VCustomStory',
-                          style: TextStyle(fontWeight: FontWeight.bold)),
+                      Text(
+                        'VCustomStory',
+                        style: TextStyle(fontWeight: FontWeight.bold),
+                      ),
                       SizedBox(height: 8),
                       Text(
                         'Use VCustomStory for:\n'

@@ -1,9 +1,11 @@
 import 'dart:async';
+
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart'
     show defaultTargetPlatform, TargetPlatform;
 import 'package:flutter/material.dart';
 import 'package:emoji_picker_flutter/emoji_picker_flutter.dart';
+
 import '../models/v_story_texts.dart';
 
 /// Reply text field for story viewer with optional emoji picker
@@ -164,10 +166,7 @@ class _VStoryReplyFieldState extends State<VStoryReplyField> {
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [
-            Colors.transparent,
-            Colors.black.withValues(alpha: 0.5),
-          ],
+          colors: [Colors.transparent, Colors.black.withValues(alpha: 0.5)],
         ),
       ),
       child: Row(
@@ -197,8 +196,9 @@ class _VStoryReplyFieldState extends State<VStoryReplyField> {
                 style: const TextStyle(color: Colors.white),
                 decoration: InputDecoration(
                   hintText: widget.texts.replyHint,
-                  hintStyle:
-                      TextStyle(color: Colors.white.withValues(alpha: 0.6)),
+                  hintStyle: TextStyle(
+                    color: Colors.white.withValues(alpha: 0.6),
+                  ),
                   border: InputBorder.none,
                   contentPadding: const EdgeInsets.symmetric(
                     horizontal: 16,
@@ -216,8 +216,9 @@ class _VStoryReplyFieldState extends State<VStoryReplyField> {
             tooltip: widget.texts.sendLabel,
             icon: Icon(
               CupertinoIcons.paperplane_fill,
-              color:
-                  _hasText ? Colors.white : Colors.white.withValues(alpha: 0.4),
+              color: _hasText
+                  ? Colors.white
+                  : Colors.white.withValues(alpha: 0.4),
             ),
           ),
         ],

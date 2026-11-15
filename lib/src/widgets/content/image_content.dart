@@ -1,6 +1,8 @@
 import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:extended_image/extended_image.dart';
+
 import '../../models/v_story_error.dart';
 import '../../models/v_story_item.dart';
 import '../../models/v_story_config.dart';
@@ -74,7 +76,7 @@ class _ImageContentState extends State<ImageContent> {
           case LoadState.loading:
             final progress = state.loadingProgress?.expectedTotalBytes != null
                 ? state.loadingProgress!.cumulativeBytesLoaded /
-                    state.loadingProgress!.expectedTotalBytes!
+                      state.loadingProgress!.expectedTotalBytes!
                 : null;
             if (progress != null) {
               widget.onProgress?.call(progress);
@@ -94,7 +96,8 @@ class _ImageContentState extends State<ImageContent> {
             } else if (!_hasError) {
               _hasError = true;
               _notifyError(
-                  Exception('Failed to load image after $_maxRetries retries'));
+                Exception('Failed to load image after $_maxRetries retries'),
+              );
             }
             return _buildError();
         }
@@ -106,8 +109,9 @@ class _ImageContentState extends State<ImageContent> {
     if (_isRetrying) return;
     _isRetrying = true;
     _retryCount++;
-    final delay =
-        Duration(seconds: 1 << (_retryCount - 1)); // 1s, 2s, 4s, 8s, 16s
+    final delay = Duration(
+      seconds: 1 << (_retryCount - 1),
+    ); // 1s, 2s, 4s, 8s, 16s
     Future.delayed(delay, () {
       if (mounted) {
         _isRetrying = false;
@@ -198,10 +202,7 @@ class _ImageContentState extends State<ImageContent> {
               style: TextStyle(color: Colors.white.withValues(alpha: 0.7)),
             ),
             const SizedBox(height: 12),
-            TextButton(
-              onPressed: _retry,
-              child: const Text('Retry'),
-            ),
+            TextButton(onPressed: _retry, child: const Text('Retry')),
           ],
         ),
       ),

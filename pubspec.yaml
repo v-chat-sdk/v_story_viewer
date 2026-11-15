@@ -1,6 +1,6 @@
 name: v_story_viewer
 description: "A high-performance Flutter viewer for image, video, text, voice, and custom stories with synchronized background music and 3D transitions."
-version: 2.2.1
+version: 3.0.0
 homepage: https://github.com/v-chat-sdk/v_story_viewer
 repository: https://github.com/v-chat-sdk/v_story_viewer
 issue_tracker: https://github.com/v-chat-sdk/v_story_viewer/issues
@@ -13,25 +13,25 @@ topics:
   - v-story-viewer
 
 environment:
-  sdk: ">=3.2.0 <4.0.0"
-  flutter: ">=3.3.0"
+  sdk: ">=3.13.0 <4.0.0"
+  flutter: ">=3.47.0"
 
 dependencies:
   flutter:
     sdk: flutter
-  video_player: ^2.10.1
-  extended_image: ^10.0.1
-  audioplayers: ^6.5.1
+  video_player: ^2.14.1
+  extended_image: ^10.1.0
+  audioplayers: ^6.8.1
   timeago: ^3.7.1
-  emoji_picker_flutter: ^4.4.0
-  flutter_cache_manager: ^3.4.1
-  v_platform: ^2.1.5
+  emoji_picker_flutter: ^4.5.4
+  flutter_cache_manager: ^3.5.0
+  v_platform: ^3.0.0
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
-  lints: ^6.0.0
+  lints: ^6.1.0
 
 flutter:
 

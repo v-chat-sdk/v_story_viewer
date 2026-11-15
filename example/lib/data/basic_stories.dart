@@ -17,8 +17,7 @@ List<VStoryGroup> createBasicStories() {
           createdAt: now.subtract(const Duration(hours: 2)),
           isSeen: false,
           duration: const Duration(seconds: 4),
-          caption:
-              'Amazing sunset at the beach with friends! We had such a wonderful time watching the waves crash against the shore while the sky turned into beautiful shades of orange, pink, and purple. Truly one of the best evenings of the summer. Can\'t wait to come back next weekend!',
+          caption: 'Amazing sunset at the beach with friends! We had such a wonderful time watching the waves crash against the shore while the sky turned into beautiful shades of orange, pink, and purple. Truly one of the best evenings of the summer. Can\'t wait to come back next weekend!',
         ),
         VImageStory(
           url: 'https://picsum.photos/seed/nature2/1080/1920',
@@ -42,14 +41,12 @@ List<VStoryGroup> createBasicStories() {
       ),
       stories: [
         VVideoStory(
-          url:
-              'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4',
+          url: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4',
           createdAt: now.subtract(const Duration(hours: 4)),
           isSeen: false,
         ),
         VVideoStory(
-          url:
-              'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',
+          url: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',
           createdAt: now.subtract(const Duration(hours: 3)),
           isSeen: false,
         ),
@@ -70,8 +67,7 @@ List<VStoryGroup> createBasicStories() {
           isSeen: false,
         ),
         VTextStory(
-          text:
-              'The only way to do great work is to love what you do. - Steve Jobs',
+          text: 'The only way to do great work is to love what you do. - Steve Jobs',
           backgroundColor: const Color(0xFFEC4899),
           textStyle: const TextStyle(
             fontSize: 28,
@@ -132,8 +128,7 @@ List<VStoryGroup> createBasicStories() {
           isSeen: true,
         ),
         VVideoStory(
-          url:
-              'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4',
+          url: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4',
           createdAt: now.subtract(const Duration(hours: 8)),
           isSeen: false,
         ),

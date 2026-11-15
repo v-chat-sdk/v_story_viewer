@@ -15,49 +15,51 @@ void openCustomViewer(
           showEmojiButton: false,
           footerBuilder: (context, group, item, onReplyFocusChanged) =>
               SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Focus(
-                      onFocusChange: onReplyFocusChanged,
-                      child: TextField(
-                        decoration: InputDecoration(
-                          hintText: 'Reply to ${group.user.name}...',
-                          hintStyle: const TextStyle(color: Colors.white70),
-                          filled: true,
-                          fillColor: Colors.white.withValues(alpha: 0.2),
-                          contentPadding: const EdgeInsets.symmetric(
-                              horizontal: 16, vertical: 12),
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(30),
-                            borderSide: BorderSide.none,
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Focus(
+                          onFocusChange: onReplyFocusChanged,
+                          child: TextField(
+                            decoration: InputDecoration(
+                              hintText: 'Reply to ${group.user.name}...',
+                              hintStyle: const TextStyle(color: Colors.white70),
+                              filled: true,
+                              fillColor: Colors.white.withValues(alpha: 0.2),
+                              contentPadding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                                vertical: 12,
+                              ),
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(30),
+                                borderSide: BorderSide.none,
+                              ),
+                            ),
+                            style: const TextStyle(color: Colors.white),
+                            textInputAction: TextInputAction.send,
+                            onSubmitted: (value) {
+                              if (value.trim().isEmpty) return;
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(content: Text('Reply: $value')),
+                              );
+                              FocusScope.of(context).unfocus();
+                            },
                           ),
                         ),
-                        style: const TextStyle(color: Colors.white),
-                        textInputAction: TextInputAction.send,
-                        onSubmitted: (value) {
-                          if (value.trim().isEmpty) return;
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text('Reply: $value')),
-                          );
+                      ),
+                      const SizedBox(width: 12),
+                      IconButton(
+                        icon: const Icon(Icons.send, color: Colors.white),
+                        onPressed: () {
                           FocusScope.of(context).unfocus();
                         },
                       ),
-                    ),
+                    ],
                   ),
-                  const SizedBox(width: 12),
-                  IconButton(
-                    icon: const Icon(Icons.send, color: Colors.white),
-                    onPressed: () {
-                      FocusScope.of(context).unfocus();
-                    },
-                  ),
-                ],
+                ),
               ),
-            ),
-          ),
         ),
         onStoryViewed: (group, item) => debugPrint('Custom story viewed'),
         onSwipeUp: (group, item) {

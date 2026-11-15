@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
@@ -46,7 +47,12 @@ class CircleRingPainter extends CustomPainter {
   }
 
   void _drawSolidRing(
-      Canvas canvas, Offset center, double radius, Rect rect, bool isSeen) {
+    Canvas canvas,
+    Offset center,
+    double radius,
+    Rect rect,
+    bool isSeen,
+  ) {
     canvas.drawCircle(center, radius, isSeen ? _seenPaint : _unseenPaint);
   }
 
@@ -60,7 +66,12 @@ class CircleRingPainter extends CustomPainter {
       final angle = startAngle + i * (segmentAngle + segmentGap);
       final isSeen = segmentSeenStates[i];
       canvas.drawArc(
-          rect, angle, segmentAngle, false, isSeen ? _seenPaint : _unseenPaint);
+        rect,
+        angle,
+        segmentAngle,
+        false,
+        isSeen ? _seenPaint : _unseenPaint,
+      );
     }
   }
 

@@ -32,8 +32,11 @@ class ProductShowcaseContent extends StatelessWidget {
                     ),
                   ],
                 ),
-                child: const Icon(Icons.headphones,
-                    size: 100, color: Colors.purple),
+                child: const Icon(
+                  Icons.headphones,
+                  size: 100,
+                  color: Colors.purple,
+                ),
               ),
               const SizedBox(height: 32),
               const Text(
@@ -74,8 +77,10 @@ class ProductShowcaseContent extends StatelessWidget {
               ),
               const SizedBox(height: 8),
               Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 6,
+                ),
                 decoration: BoxDecoration(
                   color: Colors.red,
                   borderRadius: BorderRadius.circular(20),

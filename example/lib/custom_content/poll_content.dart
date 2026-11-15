@@ -56,13 +56,14 @@ class _PollStoryContentState extends State<PollStoryContent> {
       'Hot Reload',
       'Widget System',
       'Cross-Platform',
-      'Performance'
+      'Performance',
     ];
     return List.generate(options.length, (index) {
       final isSelected = _selectedOption == index;
       final hasVoted = _selectedOption != null;
-      final percentage =
-          hasVoted ? (_votes[index] / totalVotes * 100).round() : 0;
+      final percentage = hasVoted
+          ? (_votes[index] / totalVotes * 100).round()
+          : 0;
       return Padding(
         padding: const EdgeInsets.only(bottom: 12),
         child: GestureDetector(
@@ -74,8 +75,9 @@ class _PollStoryContentState extends State<PollStoryContent> {
             decoration: BoxDecoration(
               color: Colors.white.withValues(alpha: isSelected ? 0.3 : 0.15),
               borderRadius: BorderRadius.circular(12),
-              border:
-                  isSelected ? Border.all(color: Colors.white, width: 2) : null,
+              border: isSelected
+                  ? Border.all(color: Colors.white, width: 2)
+                  : null,
             ),
             child: Row(
               children: [
@@ -90,8 +92,9 @@ class _PollStoryContentState extends State<PollStoryContent> {
                     '$percentage%',
                     style: TextStyle(
                       color: Colors.white,
-                      fontWeight:
-                          isSelected ? FontWeight.bold : FontWeight.normal,
+                      fontWeight: isSelected
+                          ? FontWeight.bold
+                          : FontWeight.normal,
                     ),
                   ),
               ],

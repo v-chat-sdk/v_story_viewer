@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show ScrollCacheExtent;
+
 import '../models/v_story_group.dart';
 import '../models/v_story_circle_config.dart';
 import 'v_story_circle.dart';
@@ -126,11 +128,11 @@ class VStoryCircleList extends StatelessWidget {
     return SizedBox(
       height: showUserName ? circleConfig.size + 24 : circleConfig.size,
       child: ListView.separated(
+        scrollCacheExtent: ScrollCacheExtent.pixels(circleConfig.size * 3),
         scrollDirection: Axis.horizontal,
         padding: padding,
         itemCount: validGroups.length,
-        cacheExtent: circleConfig.size * 3,
-        separatorBuilder: (_, __) => SizedBox(width: spacing),
+        separatorBuilder: (_, _) => SizedBox(width: spacing),
         itemBuilder: (context, index) {
           final group = validGroups[index];
           return _buildCircleItem(context, group, index);
@@ -156,7 +158,8 @@ class VStoryCircleList extends StatelessWidget {
             width: circleConfig.size,
             child: Text(
               group.user.name,
-              style: nameStyle ??
+              style:
+                  nameStyle ??
                   TextStyle(
                     fontSize: 12,
                     color: Theme.of(context).textTheme.bodySmall?.color,
