@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// 3D Cube page view transition for story groups.
 /// Falls back to a standard PageView for vertical scrolling.

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:v_story_viewer/v_story_viewer.dart';
 
 import '../custom_content/poll_content.dart';

@@ -13,10 +13,12 @@ topics:
   - v-story-viewer
 
 environment:
-  sdk: ">=3.13.0 <4.0.0"
-  flutter: ">=3.47.0"
+  sdk: ^3.14.0
+  flutter: '>=3.50.0'
 
 dependencies:
+  material_ui: ^1.11.0
+  cupertino_ui: ^1.1.6
   flutter:
     sdk: flutter
   video_player: ^2.14.1

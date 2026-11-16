@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:extended_image/extended_image.dart';
 
 import '../models/v_story_user.dart';

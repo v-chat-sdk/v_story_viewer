@@ -747,7 +747,7 @@ The viewer automatically adapts to RTL (right-to-left) text direction:
 ## Complete Example
 
 ```dart
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:v_story_viewer/v_story_viewer.dart';
 
 class StoryPage extends StatefulWidget {

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../models/v_story_item.dart';
 import '../../utils/text_parser.dart';
