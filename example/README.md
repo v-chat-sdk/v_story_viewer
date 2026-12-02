@@ -5,10 +5,17 @@ and synchronized background music provided by `v_story_viewer`.
 
 ## Run the Example
 
+Use Flutter 3.50.0 or later with Dart 3.14.x or a newer Dart 3 release. The example uses the local package and resolves its shared dependencies from pub.dev.
+
+From `v_story_viewer`:
+
 ```sh
+cd example
 flutter pub get
-flutter run -d <device>
+flutter run -d chrome
 ```
+
+Start in **Basic** to explore image, video, text, and voice stories. **Advanced** demonstrates richer configuration, **Vertical** switches the group navigation direction, and **Custom** uses host-built story content.
 
 Open the **Music** tab and select:
 

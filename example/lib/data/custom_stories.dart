@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:v_story_viewer/v_story_viewer.dart';
 
+import 'demo_avatar.dart';
+
 import '../custom_content/poll_content.dart';
 import '../custom_content/countdown_content.dart';
 import '../custom_content/gradient_content.dart';
@@ -14,7 +16,7 @@ List<VStoryGroup> createCustomStories() {
       user: const VStoryUser(
         id: 'user_poll',
         name: 'Poll Demo',
-        imageUrl: 'https://i.pravatar.cc/150?u=poll',
+        imageUrl: '${demoAvatarBaseUrl}poll',
       ),
       stories: [
         VCustomStory(
@@ -35,7 +37,7 @@ List<VStoryGroup> createCustomStories() {
       user: const VStoryUser(
         id: 'user_countdown',
         name: 'Countdown',
-        imageUrl: 'https://i.pravatar.cc/150?u=countdown',
+        imageUrl: '${demoAvatarBaseUrl}countdown',
       ),
       stories: [
         VCustomStory(
@@ -55,7 +57,7 @@ List<VStoryGroup> createCustomStories() {
       user: const VStoryUser(
         id: 'user_gradient',
         name: 'Animated BG',
-        imageUrl: 'https://i.pravatar.cc/150?u=gradient',
+        imageUrl: '${demoAvatarBaseUrl}gradient',
       ),
       stories: [
         VCustomStory(
@@ -76,7 +78,7 @@ List<VStoryGroup> createCustomStories() {
       user: const VStoryUser(
         id: 'user_product',
         name: 'Shop Now',
-        imageUrl: 'https://i.pravatar.cc/150?u=shop',
+        imageUrl: '${demoAvatarBaseUrl}shop',
       ),
       stories: [
         VCustomStory(

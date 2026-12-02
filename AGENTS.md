@@ -41,6 +41,7 @@ Follow the repository’s Conventional Commit style: `feat:`, `fix:`, `docs:`, o
 
 This package owns story UI and local state, not backend services. Preserve the 24-hour expiry, seen-state callback ownership, and cross-platform behavior. Never commit credentials, local environment files, generated output, or device-specific data.
 
-## Local package migration dependencies
+## Package release dependencies
 
-The development overrides in `pubspec_overrides.yaml`, `example/pubspec_overrides.yaml` point to migrated sibling packages in the organized workspace. Keep the relative layout when developing this migration. Hosted releases may still expose legacy Material theme types. Before distributing a checkout independently, release compatible dependency versions and update its hosted constraints; do not publish local paths or force incompatible overrides.
+Use hosted dependencies for published packages. The example may depend on its
+own package through a relative path. Keep developer overrides local.

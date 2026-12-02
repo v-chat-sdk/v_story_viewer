@@ -1,6 +1,6 @@
 # v_story_viewer
 
-A high-performance Flutter story viewer package inspired by WhatsApp and Instagram stories. Supports images, videos, text, voice, custom content, and synchronized background music with beautiful 3D cube transitions.
+Display image, video, text, voice, and custom stories in a Flutter app. The viewer handles story progress, gestures, group transitions, and synchronized background music.
 
 [![pub package](https://img.shields.io/pub/v/v_story_viewer.svg)](https://pub.dev/packages/v_story_viewer)
 [![license](https://img.shields.io/badge/license-MIT-blue.svg)](https://opensource.org/licenses/MIT)
@@ -33,24 +33,18 @@ A high-performance Flutter story viewer package inspired by WhatsApp and Instagr
 
 ## Installation
 
-Add to your `pubspec.yaml`:
+Version 4.0.0 requires Flutter 3.50.0 or later with Dart 3.14.x or a newer Dart 3 release. Its widgets use `material_ui` and `cupertino_ui`. Host code that creates a `MaterialPageRoute` or supplies Material widgets should import `material_ui`.
 
-```yaml
-dependencies:
-  v_story_viewer: ^3.0.0
-```
+The published `v_story_viewer` 3.0.0 release has a Flutter 3.47 and Dart 3.13 minimum. See the [published release README](https://pub.dev/packages/v_story_viewer/versions/3.0.0).
 
-Then run:
-
-```bash
-flutter pub get
-```
+Run the [example app](example/README.md) from this repository. The example uses the local package and resolves its shared dependencies from pub.dev.
 
 ## Quick Start
 
 ### 1. Import the Package
 
 ```dart
+import 'package:material_ui/material_ui.dart';
 import 'package:v_story_viewer/v_story_viewer.dart';
 ```
 
@@ -898,9 +892,9 @@ Contributions are welcome! Please feel free to submit a Pull Request.
 
 Found a bug or have a feature request? Please open an issue on the [GitHub repository](https://github.com/v-chat-sdk/v_story_viewer/issues).
 
-## SDK requirements
+## Apple example targets
 
-Requires Flutter 3.47 or newer and Dart >=3.13.0 <4.0.0. Verified with Flutter 3.47.8 / Dart 3.13.7 on 2026-11-04. The bundled Apple examples target iOS 15 and macOS 12.
+The bundled Apple examples target iOS 15 and macOS 12.
 
 ## Host-controlled story navigation and playback
 

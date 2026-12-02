@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:v_story_viewer/v_story_viewer.dart';
 
+import 'demo_avatar.dart';
+
 List<VStoryGroup> createBasicStories() {
   final now = DateTime.now();
   return [
@@ -9,7 +11,7 @@ List<VStoryGroup> createBasicStories() {
       user: const VStoryUser(
         id: 'user_images',
         name: 'Sarah Photos',
-        imageUrl: 'https://i.pravatar.cc/150?u=sarah',
+        imageUrl: '${demoAvatarBaseUrl}sarah',
       ),
       stories: [
         VImageStory(
@@ -37,7 +39,7 @@ List<VStoryGroup> createBasicStories() {
       user: const VStoryUser(
         id: 'user_videos',
         name: 'Mike Videos',
-        imageUrl: 'https://i.pravatar.cc/150?u=mike',
+        imageUrl: '${demoAvatarBaseUrl}mike',
       ),
       stories: [
         VVideoStory(
@@ -57,7 +59,7 @@ List<VStoryGroup> createBasicStories() {
       user: const VStoryUser(
         id: 'user_text',
         name: 'Emma Quotes',
-        imageUrl: 'https://i.pravatar.cc/150?u=emma',
+        imageUrl: '${demoAvatarBaseUrl}emma',
       ),
       stories: [
         VTextStory(
@@ -91,7 +93,7 @@ List<VStoryGroup> createBasicStories() {
       user: const VStoryUser(
         id: 'user_voice',
         name: 'DJ Alex',
-        imageUrl: 'https://i.pravatar.cc/150?u=alex',
+        imageUrl: '${demoAvatarBaseUrl}alex',
       ),
       stories: [
         VVoiceStory(
@@ -113,7 +115,7 @@ List<VStoryGroup> createBasicStories() {
       user: const VStoryUser(
         id: 'user_mixed',
         name: 'Chris Mix',
-        imageUrl: 'https://i.pravatar.cc/150?u=chris',
+        imageUrl: '${demoAvatarBaseUrl}chris',
       ),
       stories: [
         VImageStory(

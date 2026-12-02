@@ -1,9 +1,12 @@
-## Unreleased — Flutter 3.50 migration
+## 4.0.0 - 2026-12-02
 
-- Require Flutter 3.50 and Dart 3.14 or newer compatible versions.
-- Migrate maintained Material/Cupertino imports to `material_ui`/`cupertino_ui` where used and apply the official Dart fixes.
-- UI-facing theme and widget types now belong to the new design packages. Consumers must migrate together; legacy SDK `ThemeData`/`TextTheme` are distinct types. Treat this as a breaking release before publishing; no release is performed by this migration.
-- Development examples may use `pubspec_overrides.yaml` for migrated sibling packages. Release compatible dependency versions and update hosted constraints before independent distribution.
+- Require `v_platform ^4.0.0` from pub.dev.
+
+- Require Flutter 3.50.0 and Dart 3.14.0 or newer compatible releases.
+- Use `material_ui` 1.12.0 and `cupertino_ui` 1.1.7 for the viewer, media controls, and reply field. The example uses the same Material baseline.
+- Use the split Flutter design types in viewer widgets and host examples for route navigation and custom story rendering.
+- Use a cross-origin image endpoint for sample avatars so they load in the web example.
+- Resolve shared example dependencies from pub.dev.
 
 ## 3.0.0 - 2026-11-04
 

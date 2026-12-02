@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:v_story_viewer/v_story_viewer.dart';
 
+import 'demo_avatar.dart';
+
 const _musicUrl =
     'https://mdn.github.io/webaudio-examples/audio-basics/outfoxing.mp3';
 const _voiceUrl = 'https://media.w3.org/2010/07/bunny/04-Death_Becomes_Fur.mp3';
@@ -14,7 +16,7 @@ List<VStoryGroup> createMusicStories() {
       user: const VStoryUser(
         id: 'music_timing',
         name: 'Music Timing',
-        imageUrl: 'https://i.pravatar.cc/150?u=music-timing',
+        imageUrl: '${demoAvatarBaseUrl}music-timing',
       ),
       stories: [
         VTextStory(
@@ -77,7 +79,7 @@ List<VStoryGroup> createMusicStories() {
       user: const VStoryUser(
         id: 'music_mixing',
         name: 'Music Mixing',
-        imageUrl: 'https://i.pravatar.cc/150?u=music-mixing',
+        imageUrl: '${demoAvatarBaseUrl}music-mixing',
       ),
       stories: [
         VVideoStory(

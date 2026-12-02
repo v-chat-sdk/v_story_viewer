@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:v_story_viewer/v_story_viewer.dart';
 
+import 'demo_avatar.dart';
+
 List<VStoryGroup> createAdvancedStories() {
   final now = DateTime.now();
   return [
@@ -9,7 +11,7 @@ List<VStoryGroup> createAdvancedStories() {
       user: const VStoryUser(
         id: 'user_overlay',
         name: 'Overlay Demo',
-        imageUrl: 'https://i.pravatar.cc/150?u=overlay',
+        imageUrl: '${demoAvatarBaseUrl}overlay',
       ),
       stories: [
         // Image with caption overlay
@@ -135,7 +137,7 @@ List<VStoryGroup> createAdvancedStories() {
       user: const VStoryUser(
         id: 'user_richtext',
         name: 'Rich Text',
-        imageUrl: 'https://i.pravatar.cc/150?u=richtext',
+        imageUrl: '${demoAvatarBaseUrl}richtext',
       ),
       stories: [
         // RichText with TextSpan
@@ -207,7 +209,7 @@ List<VStoryGroup> createAdvancedStories() {
       user: const VStoryUser(
         id: 'user_allseen',
         name: 'All Seen',
-        imageUrl: 'https://i.pravatar.cc/150?u=allseen',
+        imageUrl: '${demoAvatarBaseUrl}allseen',
       ),
       stories: [
         VImageStory(
